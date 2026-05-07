@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elphas – About</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{--bg:#f8f5ef;--white:#fff;--text:#1c1c1c;--muted:#6b6b6b;--brown:#3d2b1f;--green:#0f4a32;--green-d:#0a2818;--green-l:#1a6b4a;--teal:#0d9488;--teal-l:#14b8a6;--cream:#f8f5ef;--border:rgba(0,0,0,0.09)}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+/* LOGO */
+.logo{display:inline-flex;align-items:center;gap:11px;text-decoration:none;flex-shrink:0}
+.logo-icon{width:40px;height:40px;flex-shrink:0}
+.logo-text{display:flex;flex-direction:column;line-height:1}
+.logo-name{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:900;letter-spacing:-0.01em;color:var(--brown)}
+.logo-name span{color:var(--teal)}
+.logo-tagline{font-size:0.46rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--muted);margin-top:1px}
+.logo-white .logo-name{color:#fff}.logo-white .logo-name span{color:#a8e6c0}.logo-white .logo-tagline{color:rgba(255,255,255,0.5)}
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 5vw;height:70px;transition:background 0.3s,box-shadow 0.3s}
+nav.scrolled{background:rgba(248,245,239,0.96);backdrop-filter:blur(24px);box-shadow:0 1px 0 var(--border)}
+.nav-links{display:flex;gap:2rem;list-style:none;align-items:center}
+.nav-links a{text-decoration:none;color:rgba(255,255,255,0.88);font-size:0.75rem;font-weight:500;letter-spacing:0.07em;text-transform:uppercase;transition:color 0.2s;position:relative}
+nav.scrolled .nav-links a{color:var(--muted)}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1.5px;background:var(--teal);transition:width 0.22s}
+.nav-links a:hover,.nav-links a.active{color:var(--teal-l)!important}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-cta{background:var(--teal)!important;color:#fff!important;padding:0.5rem 1.3rem;border-radius:100px;font-weight:600!important}
+.nav-cta:hover{background:var(--teal-l)!important;transform:translateY(-1px)}
+.nav-cta::after{display:none!important}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px}
+.hamburger span{display:block;width:22px;height:2px;background:#fff;border-radius:2px;transition:all 0.3s}
+nav.scrolled .hamburger span{background:var(--text)}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobile-menu{position:fixed;inset:0;background:rgba(10,40,24,0.98);backdrop-filter:blur(40px);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;transform:translateX(100%);transition:transform 0.4s cubic-bezier(0.77,0,0.175,1)}
+.mobile-menu.open{transform:none}
+.mobile-menu a{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:700;color:#fff;text-decoration:none;transition:color 0.2s}
+.mobile-menu a:hover{color:#a8e6c0}
+/* BUTTONS */
+.btn-teal{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;font-size:0.8rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;padding:0.85rem 1.8rem;border-radius:100px;border:none;cursor:pointer;transition:background 0.2s,transform 0.15s,box-shadow 0.2s}
+.btn-teal:hover{background:var(--teal-l);transform:translateY(-2px);box-shadow:0 8px 24px rgba(13,148,136,0.3)}
+.btn-outline-w{display:inline-flex;align-items:center;gap:8px;background:transparent;color:#fff;font-size:0.8rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;padding:0.85rem 1.8rem;border-radius:100px;border:2px solid rgba(255,255,255,0.45);transition:all 0.2s}
+.btn-outline-w:hover{border-color:#fff;background:rgba(255,255,255,0.1)}
+.btn-outline-t{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--teal);font-size:0.8rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;padding:0.85rem 1.8rem;border-radius:100px;border:2px solid var(--teal);transition:all 0.2s}
+.btn-outline-t:hover{background:var(--teal);color:#fff}
+.sec-tag{font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:10px;margin-bottom:0.9rem}
+.sec-tag::before{content:'';width:22px;height:2px;background:var(--teal);border-radius:2px;flex-shrink:0}
+.sec-h{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);font-weight:700;color:var(--brown);line-height:1.08;margin-bottom:0.8rem}
+.sec-h em{color:var(--teal);font-style:italic}
+.sec-sub{font-size:0.92rem;color:var(--muted);line-height:1.85;max-width:500px}
+/* HERO */
+#hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4rem;padding:0 5vw;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0a2818 0%,#1a5c3a 35%,#2d7a50 65%,#1e6644 100%)}
+.hero-glow{position:absolute;top:40%;right:20%;width:50vw;height:50vh;background:radial-gradient(ellipse,rgba(255,220,80,0.08),transparent 70%);pointer-events:none}
+.hero-grid-lines{position:absolute;inset:0;background-image:repeating-linear-gradient(-45deg,transparent,transparent 80px,rgba(168,230,192,0.015) 80px,rgba(168,230,192,0.015) 81px)}
+.hero-leaf1{position:absolute;top:-60px;right:-40px;font-size:22rem;opacity:0.05;line-height:1;pointer-events:none;transform:rotate(-20deg)}
+.hero-leaf2{position:absolute;bottom:-80px;left:-60px;font-size:18rem;opacity:0.04;line-height:1;pointer-events:none;transform:rotate(15deg)}
+.hero-content{position:relative;z-index:2;padding-top:70px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#a8e6c0;font-size:0.68rem;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;padding:0.42rem 1rem;border-radius:100px;margin-bottom:1.6rem}
+.hero-badge::before{content:'';width:6px;height:6px;background:#a8e6c0;border-radius:50%;flex-shrink:0;animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+h1{font-family:'Playfair Display',serif;font-size:clamp(3rem,6.5vw,6rem);font-weight:900;color:#fff;line-height:1.0;margin-bottom:1.4rem;letter-spacing:-0.02em}
+h1 em{color:#a8e6c0;font-style:italic}
+.hero-sub{font-size:clamp(0.9rem,1.3vw,1.05rem);color:rgba(255,255,255,0.78);max-width:480px;line-height:1.8;margin-bottom:2.2rem}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:3rem}
+.hero-stats{display:flex;gap:2.5rem;padding-top:2.5rem;border-top:1px solid rgba(255,255,255,0.15);flex-wrap:wrap}
+.hs{text-align:left}
+.hs-n{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:#a8e6c0;display:block;line-height:1}
+.hs-l{font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-top:2px}
+/* Hero right — service cards */
+.hero-right{position:relative;z-index:2;padding-top:70px}
+.hero-svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.9rem}
+.hsc{background:rgba(255,255,255,0.08);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:1.4rem;text-decoration:none;transition:background 0.2s,transform 0.2s;display:flex;flex-direction:column;gap:0.5rem}
+.hsc:hover{background:rgba(255,255,255,0.14);transform:translateY(-4px)}
+.hsc-ic{font-size:1.8rem;display:block}
+.hsc-name{font-size:0.88rem;font-weight:700;color:#fff}
+.hsc-price{font-size:0.72rem;color:rgba(168,230,192,0.85)}
+.hsc-tag{font-size:0.58rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-top:0.2rem}
+/* TRUST BAR */
+#trust{background:#fff;padding:1.1rem 5vw;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:0.5rem;flex-wrap:wrap}
+.tb-l{font-size:0.83rem;color:var(--muted)}
+.tb-s{font-size:0.83rem;font-weight:700;color:var(--text);margin:0 3px}
+.tb-stars{color:#00b67a;font-size:0.95rem;letter-spacing:1px}
+.tb-div{color:var(--border);margin:0 1rem}
+/* TAGLINE */
+#tagline{padding:5rem 5vw;text-align:center;background:#fff}
+.tl-h{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.6rem);font-weight:700;color:var(--brown);line-height:1.25;max-width:680px;margin:0 auto 3rem}
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;max-width:880px;margin:0 auto}
+.feat{text-align:center}
+.feat-ic{font-size:2.2rem;margin-bottom:0.8rem;display:block}
+.feat-t{font-size:0.95rem;font-weight:700;color:var(--text);margin-bottom:0.4rem}
+.feat-d{font-size:0.82rem;color:var(--muted);line-height:1.65}
+/* SERVICES */
+#services{padding:5rem 5vw;background:var(--cream)}
+.svc-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2.8rem;flex-wrap:wrap;gap:1rem}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+.svc-card{background:#fff;border-radius:20px;overflow:hidden;transition:transform 0.25s,box-shadow 0.25s;text-decoration:none;display:block}
+.svc-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,0.09)}
+.svc-card-top{height:160px;display:flex;align-items:center;justify-content:center;font-size:4.5rem;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.1));position:relative;overflow:hidden}
+.sc-purple .svc-card-top{background:linear-gradient(135deg,#ede5f8,#d9ccf0)}
+.sc-teal .svc-card-top{background:linear-gradient(135deg,#cff0ee,#a4e2dd)}
+.sc-orange .svc-card-top{background:linear-gradient(135deg,#fde8d0,#fccca0)}
+.sc-green .svc-card-top{background:linear-gradient(135deg,#d1eedb,#aedfbc)}
+.sc-pink .svc-card-top{background:linear-gradient(135deg,#fcdde7,#f8bbd0)}
+.sc-gold .svc-card-top{background:linear-gradient(135deg,#fef3cc,#fde896)}
+.svc-card-body{padding:1.5rem}
+.svc-card-name{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--brown);margin-bottom:0.4rem}
+.svc-card-desc{font-size:0.82rem;color:var(--muted);line-height:1.65;margin-bottom:1rem}
+.svc-card-foot{display:flex;align-items:center;justify-content:space-between}
+.svc-price{font-size:0.85rem;font-weight:700;color:var(--teal)}
+.svc-link{font-size:0.75rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:4px;transition:gap 0.2s}
+.svc-link:hover{gap:8px}
+/* HOW IT WORKS */
+#how{padding:5rem 5vw;background:#fff}
+.how-split{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.how-visual{background:linear-gradient(135deg,#0a2818,#1a6b4a);border-radius:28px;padding:3rem;position:relative;overflow:hidden;min-height:400px;display:flex;flex-direction:column;justify-content:flex-end}
+.hv-glow{position:absolute;top:-30px;right:-30px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,220,80,0.14),transparent);pointer-events:none}
+.hv-plant{position:absolute;top:1.5rem;right:1.5rem;font-size:6rem;opacity:0.15;line-height:1}
+.hv-badge{background:rgba(255,255,255,0.12);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:1rem 1.4rem;margin-bottom:2rem;display:inline-block}
+.hvb-n{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:#fff;display:block;line-height:1}
+.hvb-l{font-size:0.62rem;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:rgba(168,230,192,0.8)}
+.hv-q{font-family:'Playfair Display',serif;font-size:1.25rem;font-style:italic;color:#fff;line-height:1.55;margin-bottom:0.8rem;position:relative;z-index:1}
+.hv-a{font-size:0.7rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:rgba(168,230,192,0.8);position:relative;z-index:1}
+.steps{display:flex;flex-direction:column}
+.step{display:flex;gap:1.4rem;padding:1.3rem 0;border-bottom:1px solid var(--border)}
+.step:last-child{border-bottom:none}
+.step-num{width:42px;height:42px;border-radius:50%;background:var(--cream);border:2px solid var(--teal);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--teal);flex-shrink:0}
+.step-t{font-size:0.98rem;font-weight:700;color:var(--brown);margin-bottom:0.3rem}
+.step-d{font-size:0.84rem;color:var(--muted);line-height:1.65}
+/* REVIEWS */
+#reviews{padding:5rem 5vw;background:var(--cream)}
+.rev-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2.8rem;flex-wrap:wrap;gap:1rem}
+.rev-score{display:flex;align-items:center;gap:1rem}
+.rev-num{font-family:'Playfair Display',serif;font-size:3.2rem;font-weight:900;color:var(--brown);line-height:1}
+.rev-stars{color:#00b67a;font-size:1.3rem;letter-spacing:2px;display:block}
+.rev-tot{font-size:0.72rem;color:var(--muted)}
+.rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.rev-card{background:#fff;border-radius:16px;padding:1.8rem;transition:transform 0.2s,box-shadow 0.2s}
+.rev-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.07)}
+.rc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.9rem}
+.rc-stars{color:#00b67a;font-size:0.88rem;letter-spacing:1px}
+.rc-badge{font-size:0.6rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--teal);background:rgba(13,148,136,0.08);border:1px solid rgba(13,148,136,0.18);padding:0.18rem 0.6rem;border-radius:100px}
+.rc-text{font-size:0.87rem;color:#555;line-height:1.75;font-style:italic;margin-bottom:1.2rem}
+.rc-auth{display:flex;align-items:center;gap:0.75rem}
+.rc-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--green-l));display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;color:#fff;flex-shrink:0}
+.rc-name{font-size:0.88rem;font-weight:700;color:var(--brown)}
+.rc-loc{font-size:0.72rem;color:var(--muted)}
+/* WHY */
+#why{padding:5rem 5vw;background:#fff}
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem}
+.why-card{border-radius:20px;padding:2rem 1.5rem;transition:transform 0.2s}
+.why-card:hover{transform:translateY(-4px)}
+.wc1{background:linear-gradient(145deg,#d1eedb,#aedfc0)}
+.wc2{background:linear-gradient(145deg,#cff0ee,#a4e2dd)}
+.wc3{background:linear-gradient(145deg,#fef3cc,#fde896)}
+.wc4{background:linear-gradient(145deg,#fcdde7,#f8bbd0)}
+.wy-ic{font-size:2.2rem;margin-bottom:1rem;display:block}
+.wy-t{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--brown);margin-bottom:0.5rem}
+.wy-d{font-size:0.82rem;color:#555;line-height:1.65}
+/* CTA BANNER */
+#cta{margin:0 5vw 5rem;border-radius:28px;background:linear-gradient(135deg,#0a2818 0%,#1a5c3a 45%,#2d7a50 100%);padding:4rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap;position:relative;overflow:hidden}
+#cta::before{content:'🌿';position:absolute;right:3rem;top:50%;transform:translateY(-50%);font-size:9rem;opacity:0.07;pointer-events:none}
+.cta-t{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:#fff;line-height:1.2;margin-bottom:0.5rem;position:relative;z-index:1}
+.cta-s{font-size:0.88rem;color:rgba(255,255,255,0.68);line-height:1.7;position:relative;z-index:1}
+.cta-btns{display:flex;gap:1rem;flex-wrap:wrap;flex-shrink:0;position:relative;z-index:1}
+/* FOOTER */
+footer{background:var(--brown);padding:3.5rem 5vw 2rem}
+.ft-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem;padding-bottom:2.5rem;border-bottom:1px solid rgba(255,255,255,0.1)}
+.ft-la{display:flex;flex-direction:column;gap:0.5rem}
+.ft-la p{font-size:0.82rem;color:rgba(255,255,255,0.45);line-height:1.7;max-width:210px;margin-top:0.5rem}
+.ft-la .logo-name{color:#fff}.ft-la .logo-name span{color:#a8e6c0}.ft-la .logo-tagline{color:rgba(255,255,255,0.35)}
+.ft-col-t{font-size:0.64rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#a8e6c0;margin-bottom:1.1rem}
+.ft-links{list-style:none;display:flex;flex-direction:column;gap:0.6rem}
+.ft-links a,.ft-links span{font-size:0.82rem;color:rgba(255,255,255,0.5);text-decoration:none;transition:color 0.2s;display:block}
+.ft-links a:hover{color:#fff}
+.ft-btm{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.ft-copy{font-size:0.7rem;color:rgba(255,255,255,0.3)}
+/* WA FLOAT */
+.wa-float{position:fixed;bottom:2rem;right:2rem;z-index:500;background:#25D366;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 6px 24px rgba(37,211,102,0.45);animation:wap 2.5s infinite}
+.wa-float svg{width:24px;height:24px;fill:white}
+@keyframes wap{0%,100%{box-shadow:0 6px 24px rgba(37,211,102,0.4)}50%{box-shadow:0 6px 32px rgba(37,211,102,0.7),0 0 0 10px rgba(37,211,102,0.07)}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.visible{opacity:1;transform:none}
+@media(max-width:1024px){#hero{grid-template-columns:1fr;padding-top:5rem}.hero-right{display:none}.why-grid{grid-template-columns:1fr 1fr}.ft-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){nav{padding:0 4vw}.nav-links{display:none}.hamburger{display:flex}.svc-grid{grid-template-columns:1fr 1fr}.rev-grid{grid-template-columns:1fr}.how-split{grid-template-columns:1fr}.feat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.svc-grid{grid-template-columns:1fr}.why-grid{grid-template-columns:1fr 1fr}.ft-grid{grid-template-columns:1fr}}
+
+nav.solid .nav-links a{color:var(--muted)!important}
+nav.solid .hamburger span{background:var(--text)!important}
+nav.solid .logo-name{color:var(--brown)!important}
+nav.solid .logo-name span{color:var(--teal)!important}
+nav.solid .logo-tagline{color:var(--muted)!important}
+nav.solid{background:rgba(248,245,239,0.97)!important;backdrop-filter:blur(24px)!important;box-shadow:0 1px 0 var(--border)!important}
+
+.story-split{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.story-visual{background:linear-gradient(135deg,#0a2818,#1a6b4a);border-radius:28px;padding:3rem;position:relative;overflow:hidden;min-height:460px;display:flex;flex-direction:column;justify-content:flex-end}
+.sv-glow{position:absolute;top:-30px;right:-30px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,220,80,0.12),transparent);pointer-events:none}
+.sv-plant{position:absolute;top:1.5rem;right:1.5rem;font-size:6rem;opacity:0.14;line-height:1}
+.sv-badge{background:rgba(255,255,255,0.12);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:1rem 1.4rem;margin-bottom:2rem;display:inline-block}
+.svb-n{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:#fff;display:block;line-height:1}
+.svb-l{font-size:0.62rem;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:rgba(168,230,192,0.8)}
+.sv-q{font-family:'Playfair Display',serif;font-size:1.25rem;font-style:italic;color:#fff;line-height:1.55;margin-bottom:0.8rem;position:relative;z-index:1}
+.sv-a{font-size:0.7rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:rgba(168,230,192,0.8);position:relative;z-index:1}
+.story-stats{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2rem;padding-top:2rem;border-top:1px solid var(--border)}
+.stn{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--teal);display:block}
+.stl{font-size:0.65rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)}
+.vals-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:3rem}
+.val{background:#fff;border-radius:20px;padding:2rem;transition:transform 0.2s,box-shadow 0.2s;position:relative;overflow:hidden;border-top:4px solid transparent}
+.val:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.08)}
+.v1{border-top-color:#b0dfc0}.v2{border-top-color:#a4e2dd}.v3{border-top-color:#fad0aa}.v4{border-top-color:#f8bbd0}.v5{border-top-color:#fde896}.v6{border-top-color:#d9ccf0}
+.val-ic{font-size:2rem;margin-bottom:0.8rem;display:block}
+.val-t{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--brown);margin-bottom:0.4rem}
+.val-d{font-size:0.83rem;color:var(--muted);line-height:1.65}
+.trust-split{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.ti-list{display:flex;flex-direction:column;gap:1rem}
+.ti{display:flex;align-items:flex-start;gap:1.2rem;background:var(--cream);border-radius:14px;padding:1.4rem}
+.ti-ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ti1 .ti-ic{background:linear-gradient(135deg,#d1eedb,#b0dfc0)}
+.ti2 .ti-ic{background:linear-gradient(135deg,#cff0ee,#a4e2dd)}
+.ti3 .ti-ic{background:linear-gradient(135deg,#fef3cc,#fde896)}
+.ti4 .ti-ic{background:linear-gradient(135deg,#fcdde7,#f8bbd0)}
+.ti-t{font-size:0.95rem;font-weight:700;color:var(--brown);margin-bottom:0.3rem}
+.ti-d{font-size:0.83rem;color:var(--muted);line-height:1.6}
+.about-cta{border-radius:28px;background:linear-gradient(135deg,#0a2818,#1a5c3a,#2d7a50);padding:3.5rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap;position:relative;isolation:isolate}
+.about-cta::before{content:'🌿';position:absolute;right:3rem;top:50%;transform:translateY(-50%);font-size:8rem;opacity:0.07;pointer-events:none;z-index:0}
+.trust-proof{background:linear-gradient(135deg,#0f4a32,#1a6b4a);border-radius:24px;padding:3rem;text-align:center;position:relative;overflow:hidden}
+.trust-proof::before{content:'';position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:200px;height:150px;background:radial-gradient(ellipse,rgba(255,220,80,0.14),transparent);pointer-events:none}
+@media(max-width:900px){.story-split,.trust-split{grid-template-columns:1fr}.vals-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.vals-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="closeMobile()">Home</a><a href="services.html" onclick="closeMobile()">Services</a><a href="about.html" onclick="closeMobile()">About</a><a href="contact.html" onclick="closeMobile()">Contact</a><a href="app.html" onclick="closeMobile()">App</a>
+</div>
+<nav id="mainNav" class="solid">
+  <a href="index.html" class="logo"><svg class="logo-icon" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="url(#lna)"/><text x="20" y="28" font-family="Playfair Display,Georgia,serif" font-size="17" font-weight="900" fill="#fff" text-anchor="middle" letter-spacing="-0.5">EK</text><defs><linearGradient id="lna" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#0d9488"/><stop offset="100%" stop-color="#0a2818"/></linearGradient></defs></svg><div class="logo-text"><span class="logo-name">El<span>phas</span></span><span class="logo-tagline">Digital Services</span></div></a>
+  <ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li><li><a href="about.html"  class="active">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="app.html">App</a></li></ul>
+  <div style="display:flex;align-items:center;gap:0.75rem"><a href="https://wa.me/256741312864?text=Hello!" class="btn-teal nav-cta" target="_blank">Get Started →</a><button class="hamburger" id="hamburger" onclick="toggleMobile()"><span></span><span></span><span></span></button></div>
+</nav>
+<div class="page-hero"><span class="page-hero-leaf">🌿</span><div class="page-hero-tag">🌿 Our Story</div><h1>About <em style="color:#a8e6c0;font-style:italic">Elphas</em></h1><p>Built in Kampala. Built for Kampala businesses.</p></div>
+
+<section style="padding:5rem 5vw;background:#fff">
+  <div class="story-split">
+    <div class="story-visual reveal">
+      <div class="sv-glow"></div><span class="sv-plant">🌿</span>
+      <div class="sv-badge"><span class="svb-n">5.0★</span><span class="svb-l">Rated by every client</span></div>
+      <p class="sv-q">"I help individuals and small businesses look professional and stand out online — affordably and quickly."</p>
+      <span class="sv-a">✦ Elphas Kiyai · Kampala, Uganda</span>
+    </div>
+    <div class="reveal">
+      <div class="sec-tag">Who We Are</div>
+      <h2 class="sec-h">A Digital Partner <em>You Can Trust</em></h2>
+      <p class="sec-sub" style="margin-bottom:1.2rem">Elphas Kiyai is a Kampala-based digital services business helping individuals and small businesses build a professional image online — without breaking the bank.</p>
+      <p class="sec-sub" style="margin-bottom:2rem">From CV writing to logo design, website setup to social media pages — every order is handled personally, with speed, quality and care.</p>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2rem">
+        <a href="services.html" class="btn-teal">See Our Services →</a>
+        <a href="contact.html" class="btn-outline-t">Get In Touch →</a>
+      </div>
+      <div class="story-stats">
+        <div><span class="stn">6</span><span class="stl">Services Offered</span></div>
+        <div><span class="stn">24h</span><span class="stl">Delivery Time</span></div>
+        <div><span class="stn">5.0★</span><span class="stl">Client Rating</span></div>
+        <div><span class="stn">KLA</span><span class="stl">Kampala Based</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:5rem 5vw;background:var(--cream)">
+  <div class="reveal"><div class="sec-tag">What Drives Us</div><h2 class="sec-h">Our <em>Values</em></h2><p class="sec-sub">Everything we do is guided by these principles — because you deserve quality, speed and honesty every time.</p></div>
+  <div class="vals-grid">
+    <div class="val v1 reveal"><span class="val-ic">⚡</span><div class="val-t">Speed</div><div class="val-d">Most orders completed within 24 hours of placing your request.</div></div>
+    <div class="val v2 reveal"><span class="val-ic">💎</span><div class="val-t">Quality</div><div class="val-d">Every piece of work is done with care and attention to detail. Fast AND excellent.</div></div>
+    <div class="val v3 reveal"><span class="val-ic">🤝</span><div class="val-t">Honesty</div><div class="val-d">Transparent pricing, no hidden charges. We tell you exactly what you are getting.</div></div>
+    <div class="val v4 reveal"><span class="val-ic">📍</span><div class="val-t">Local</div><div class="val-d">We understand Kampala. We know what works for businesses here.</div></div>
+    <div class="val v5 reveal"><span class="val-ic">✅</span><div class="val-t">Satisfaction</div><div class="val-d">Free revisions until you are 100% happy. Your satisfaction is the standard.</div></div>
+    <div class="val v6 reveal"><span class="val-ic">💬</span><div class="val-t">Accessibility</div><div class="val-d">Available on WhatsApp. Simple, direct communication every time.</div></div>
+  </div>
+</section>
+
+<section style="padding:5rem 5vw;background:#fff">
+  <div class="trust-split">
+    <div class="reveal">
+      <div class="sec-tag">Why Clients Choose Us</div>
+      <h2 class="sec-h">Built on <em>Trust</em></h2>
+      <p class="sec-sub" style="margin-bottom:2rem">Every client is treated like our only client. Here is what sets us apart.</p>
+      <div class="ti-list">
+        <div class="ti ti1"><div class="ti-ic">👤</div><div><div class="ti-t">Personal Service</div><div class="ti-d">Every order handled directly by Elphas Kiyai — no middlemen, no outsourcing.</div></div></div>
+        <div class="ti ti2"><div class="ti-ic">🔄</div><div><div class="ti-t">Free Revisions</div><div class="ti-d">Not happy? We fix it for free until you are. No questions asked.</div></div></div>
+        <div class="ti ti3"><div class="ti-ic">💰</div><div><div class="ti-t">Pay on Delivery</div><div class="ti-d">See the finished work first, then pay via Mobile Money. Zero risk to you.</div></div></div>
+        <div class="ti ti4"><div class="ti-ic">⏱️</div><div><div class="ti-t">30-Min Replies</div><div class="ti-d">We reply to WhatsApp messages within 30 minutes or less, daily.</div></div></div>
+      </div>
+    </div>
+    <div class="trust-proof reveal">
+      <div style="font-size:3.5rem;margin-bottom:0.8rem">🌿</div>
+      <div style="font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:#fff;margin-bottom:0.4rem">5.0 ★</div>
+      <div style="font-size:0.72rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:rgba(168,230,192,0.8);margin-bottom:1.5rem">Every client rated us 5 stars</div>
+      <p style="font-size:0.88rem;color:rgba(255,255,255,0.7);line-height:1.75;font-style:italic;position:relative;z-index:1">"The quality and speed of Elphas Kiyai's work is unmatched in Kampala. Highly recommended for any business!"</p>
+      <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.15);font-size:0.75rem;color:rgba(255,255,255,0.4)">Verified Client · Kampala</div>
+    </div>
+  </div>
+</section>
+
+<div style="padding:0 5vw 5rem">
+  <div class="about-cta reveal">
+    <div style="position:relative;z-index:1;flex:1">
+      <div style="font-size:0.68rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#a8e6c0;margin-bottom:0.6rem">✦ Ready to Start?</div>
+      <div style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:#fff;margin-bottom:0.5rem;line-height:1.2">Let's Build Something <em style="color:#a8e6c0;font-style:italic">Great Together</em></div>
+      <p style="font-size:0.88rem;color:rgba(255,255,255,0.68);line-height:1.8;max-width:440px">Message Elphas Kiyai on WhatsApp right now — we reply fast and get to work immediately. Fast, affordable and professional.</p>
+      <div style="display:flex;gap:1.5rem;margin-top:1.4rem;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:5px;font-size:0.78rem;color:rgba(255,255,255,0.55)"><span>⚡</span>24h Delivery</div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:0.78rem;color:rgba(255,255,255,0.55)"><span>✅</span>Free Revisions</div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:0.78rem;color:rgba(255,255,255,0.55)"><span>💰</span>Pay on Delivery</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.9rem;flex-shrink:0;position:relative;z-index:1;min-width:210px">
+      <a href="https://wa.me/256741312864?text=Hello!%20I%20want%20to%20work%20with%20Elphas%20Kiyai." class="btn-teal" target="_blank" style="justify-content:center">💬 Start on WhatsApp →</a>
+      <a href="services.html" class="btn-outline-w" style="justify-content:center">View Services →</a>
+      <a href="tel:+256741312864" style="text-align:center;font-size:0.78rem;font-weight:600;color:rgba(168,230,192,0.8);text-decoration:none;padding:0.4rem 0">📞 +256 741 312 864</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="ft-grid">
+    <div class="ft-la"><a href="index.html" class="logo"><svg class="logo-icon" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="url(#lfa)"/><text x="20" y="28" font-family="Playfair Display,Georgia,serif" font-size="17" font-weight="900" fill="#fff" text-anchor="middle" letter-spacing="-0.5">EK</text><defs><linearGradient id="lfa" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#0d9488"/><stop offset="100%" stop-color="#0a2818"/></linearGradient></defs></svg><div class="logo-text"><span class="logo-name">El<span>phas</span></span><span class="logo-tagline">Digital Services</span></div></a><p>Professional digital services for individuals and small businesses in Kampala, Uganda.</p><p style="color:rgba(168,230,192,0.8);font-size:0.8rem;font-weight:600;margin-top:0">Elphas Kiyai · +256 741 312 864</p></div>
+    <div><div class="ft-col-t">Pages</div><ul class="ft-links"><li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="app.html">Mobile App</a></li></ul></div>
+    <div><div class="ft-col-t">Services</div><ul class="ft-links"><li><a href="services.html">CV Writing</a></li><li><a href="services.html">Logo Design</a></li><li><a href="services.html">Posters &amp; Flyers</a></li><li><a href="services.html">Website Setup</a></li><li><a href="services.html">Social Media</a></li><li><a href="services.html">Branding</a></li></ul></div>
+    <div><div class="ft-col-t">Contact</div><ul class="ft-links"><li><a href="https://wa.me/256741312864" target="_blank">WhatsApp: +256 741 312 864</a></li><li><a href="tel:+256741312864">Call: +256 741 312 864</a></li><li><span>Elphas Kiyai</span></li><li><span>Kampala, Uganda</span></li></ul></div>
+  </div>
+  <div class="ft-btm"><span class="ft-copy">© 2025 Elphas Digital Services · Elphas Kiyai · Kampala, Uganda</span><a href="https://wa.me/256741312864" class="btn-teal" target="_blank" style="font-size:0.72rem;padding:0.5rem 1.2rem">💬 Chat Now</a></div>
+</footer>
+<a href="https://wa.me/256741312864?text=Hello!" class="wa-float" target="_blank"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+<script>
+function toggleMobile(){document.getElementById('mobileMenu').classList.toggle('open');document.getElementById('hamburger').classList.toggle('open')}
+function closeMobile(){document.getElementById('mobileMenu').classList.remove('open');document.getElementById('hamburger').classList.remove('open')}
+const r=document.querySelectorAll('.reveal');
+const o=new IntersectionObserver(e=>{e.forEach((x,i)=>{if(x.isIntersecting){setTimeout(()=>x.target.classList.add('visible'),i*65);o.unobserve(x.target)}})},{threshold:0.07});
+r.forEach(el=>o.observe(el));
+</script>
+</body></html>

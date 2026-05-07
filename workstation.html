@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elphas Kiyai — Digital Workstation</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* TRUE BLACK */
+  --bg:#000000;--surface:#080808;--card:#0f0f0f;
+  /* NEON ACCENTS */
+  --green:#00ff88;--green-d:#00cc6a;--green-dim:rgba(0,255,136,0.07);
+  --teal:#00e5cc;--blue:#0088ff;--purple:#bf5fff;--pink:#ff2d78;--orange:#ff8c00;
+  /* NEON GLASS */
+  --glass:rgba(255,255,255,0.03);--glass-border:rgba(255,255,255,0.07);
+  --glass-green:rgba(0,255,136,0.06);--glass-teal:rgba(0,229,204,0.06);
+  --neon-glow-g:0 0 20px rgba(0,255,136,0.35),0 0 40px rgba(0,255,136,0.15);
+  --neon-glow-t:0 0 20px rgba(0,229,204,0.35),0 0 40px rgba(0,229,204,0.15);
+  --neon-glow-p:0 0 20px rgba(191,95,255,0.35),0 0 40px rgba(191,95,255,0.15);
+  --neon-glow-o:0 0 20px rgba(255,140,0,0.35),0 0 40px rgba(255,140,0,0.15);
+  --white:#f0fff8;--muted:#3d6b50;--border:rgba(0,255,136,0.1);
+  --font-mono:'Space Mono',monospace;
+  --font-main:'Space Grotesk',sans-serif;
+}
+html{scroll-behavior:smooth;cursor:none}
+body{background:var(--bg);color:var(--white);font-family:var(--font-main);overflow-x:hidden;min-height:100vh}
+
+/* ── CUSTOM CURSOR — CROSSHAIR + NEON GLOW ── */
+#cursor{position:fixed;pointer-events:none;z-index:99999;transform:translate(-50%,-50%)}
+/* Crosshair lines */
+#cursor::before,#cursor::after{content:'';position:absolute;background:var(--cur-color,#00ff88);border-radius:2px;transition:background 0.3s,box-shadow 0.3s}
+#cursor::before{width:2px;height:16px;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 8px var(--cur-color,#00ff88)}
+#cursor::after{width:16px;height:2px;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 8px var(--cur-color,#00ff88)}
+/* Centre dot */
+#cursor-dot{position:fixed;width:5px;height:5px;background:var(--cur-color,#00ff88);border-radius:50%;pointer-events:none;z-index:100000;transform:translate(-50%,-50%);box-shadow:0 0 10px var(--cur-color,#00ff88);transition:background 0.3s,box-shadow 0.3s}
+/* Outer ring */
+#cursor-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(0,255,136,0.4);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:border-color 0.3s}
+/* Hover states — colour changes per zone */
+body.hover-green #cursor{--cur-color:#00ff88}body.hover-green #cursor-ring{border-color:rgba(0,255,136,0.5);box-shadow:0 0 12px rgba(0,255,136,0.25)}
+body.hover-teal #cursor{--cur-color:#00e5cc}body.hover-teal #cursor-dot{background:#00e5cc;box-shadow:0 0 10px #00e5cc}body.hover-teal #cursor-ring{border-color:rgba(0,229,204,0.5);box-shadow:0 0 12px rgba(0,229,204,0.25)}
+body.hover-purple #cursor{--cur-color:#bf5fff}body.hover-purple #cursor-dot{background:#bf5fff;box-shadow:0 0 10px #bf5fff}body.hover-purple #cursor-ring{border-color:rgba(191,95,255,0.5);box-shadow:0 0 12px rgba(191,95,255,0.25)}
+body.hover-orange #cursor{--cur-color:#ff8c00}body.hover-orange #cursor-dot{background:#ff8c00;box-shadow:0 0 10px #ff8c00}body.hover-orange #cursor-ring{border-color:rgba(255,140,0,0.5);box-shadow:0 0 12px rgba(255,140,0,0.25)}
+body.hover-pink #cursor{--cur-color:#ff2d78}body.hover-pink #cursor-dot{background:#ff2d78;box-shadow:0 0 10px #ff2d78}body.hover-pink #cursor-ring{border-color:rgba(255,45,120,0.5);box-shadow:0 0 12px rgba(255,45,120,0.25)}
+/* Scale up on interactive */
+body.cursor-hover #cursor-ring{width:44px;height:44px}
+body.cursor-click #cursor-ring{width:22px;height:22px;opacity:0.5}
+
+.logo-icon{width:40px;height:40px;flex-shrink:0}
+/* ── MUTE BUTTON ── */
+#mute-btn{position:fixed;top:80px;right:1.5rem;z-index:600;background:rgba(0,0,0,0.6);border:1px solid var(--border);border-radius:8px;color:var(--green);font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.4rem 0.75rem;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all 0.2s;backdrop-filter:blur(10px)}
+#mute-btn:hover{border-color:var(--green);background:var(--glass-green);box-shadow:var(--neon-glow-g)}
+#mute-btn.muted{color:var(--muted);border-color:var(--border)}
+/* ── BOOT SCREEN ── */
+#boot{position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity 0.8s ease}
+#boot.done{opacity:0;pointer-events:none}
+.boot-logo{font-family:var(--font-mono);font-size:0.8rem;color:var(--green);letter-spacing:0.3em;text-transform:uppercase;margin-bottom:3rem;opacity:0;animation:fadeUp 0.6s 0.3s ease forwards}
+#power-btn{width:100px;height:100px;border-radius:50%;border:2px solid rgba(0,255,136,0.3);background:rgba(0,255,136,0.04);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;transition:all 0.3s;animation:pulse-boot 2s infinite}
+#power-btn:hover{border-color:var(--green);background:rgba(0,255,136,0.1);box-shadow:0 0 40px rgba(0,255,136,0.3)}
+#power-btn svg{width:36px;height:36px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round}
+.boot-hint{font-size:0.72rem;color:var(--muted);letter-spacing:0.2em;text-transform:uppercase;margin-top:1.5rem;font-family:var(--font-mono);animation:blink 1.4s infinite}
+.boot-progress{width:280px;height:1px;background:rgba(0,255,136,0.1);margin-top:3rem;border-radius:4px;overflow:hidden;display:none}
+.boot-bar{height:100%;background:linear-gradient(90deg,var(--green),var(--teal));width:0;transition:width 0.05s linear}
+.boot-log{font-family:var(--font-mono);font-size:0.65rem;color:rgba(0,255,136,0.5);margin-top:1rem;height:100px;overflow:hidden;width:280px;display:none}
+.boot-log div{padding:2px 0;animation:fadeUp 0.2s ease forwards}
+@keyframes pulse-boot{0%,100%{box-shadow:0 0 0 0 rgba(0,255,136,0.2)}50%{box-shadow:0 0 0 20px rgba(0,255,136,0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ── LIVE BACKGROUND ── */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.5}
+
+/* ── MAIN LAYOUT ── */
+#main{opacity:0;transition:opacity 1s ease}
+#main.visible{opacity:1}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:1.2rem 5vw;background:rgba(0,0,0,0.85);backdrop-filter:blur(24px);border-bottom:1px solid rgba(0,255,136,0.08);box-shadow:0 1px 0 rgba(0,255,136,0.04)}
+.nav-logo{font-family:var(--font-mono);font-size:1.1rem;font-weight:700;color:var(--green);text-decoration:none;letter-spacing:0.1em;display:flex;align-items:center;gap:10px}
+.nav-logo::before{content:'';width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green);flex-shrink:0}
+.nav-links{display:flex;gap:2.5rem;list-style:none;align-items:center}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:0.75rem;font-family:var(--font-mono);letter-spacing:0.1em;text-transform:uppercase;transition:color 0.2s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--green);transition:width 0.2s}
+.nav-links a:hover{color:var(--green)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{background:linear-gradient(135deg,var(--green),var(--teal));color:#000!important;font-weight:700!important;padding:0.5rem 1.2rem;border-radius:6px;font-size:0.72rem!important}
+.nav-cta::after{display:none!important}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;background:none;border:none;padding:4px}
+.hamburger span{display:block;width:20px;height:1.5px;background:var(--green);border-radius:2px;transition:all 0.3s}
+.hamburger.open span:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+.mobile-menu{position:fixed;inset:0;background:rgba(2,10,6,0.97);backdrop-filter:blur(30px);z-index:498;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;transform:translateX(100%);transition:transform 0.4s cubic-bezier(0.77,0,0.175,1)}
+.mobile-menu.open{transform:none}
+.mobile-menu a{font-family:var(--font-mono);font-size:1.8rem;color:var(--white);text-decoration:none;letter-spacing:0.1em;transition:color 0.2s}
+.mobile-menu a:hover{color:var(--green)}
+
+/* ── SECTIONS ── */
+section{position:relative;z-index:1;padding:6rem 5vw;background:transparent}
+.sec-label{font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--green);display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.sec-label::before{content:'//';opacity:0.5}
+.sec-h{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4rem);font-weight:900;color:var(--white);line-height:1.05;margin-bottom:1rem}
+.sec-h em{color:var(--green);font-style:italic}
+.sec-sub{font-size:0.95rem;color:var(--muted);line-height:1.85;max-width:520px}
+
+/* ── HERO ── */
+#hero{min-height:100vh;display:flex;align-items:center;padding-top:80px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;width:100%}
+.hero-tag{font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--green);border:1px solid var(--border);padding:0.4rem 1rem;border-radius:4px;display:inline-flex;align-items:center;gap:8px;margin-bottom:1.5rem;background:var(--green-dim)}
+.hero-tag::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;box-shadow:0 0 6px var(--green);animation:blink 1.5s infinite}
+.hero-stats{display:flex;gap:2.5rem;margin-top:3rem;padding-top:2.5rem;border-top:1px solid var(--border)}
+.hs-n{font-family:var(--font-mono);font-size:1.8rem;font-weight:700;color:var(--green);display:block;line-height:1}
+.hs-l{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-top:3px}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem}
+.btn-green{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#000;font-family:var(--font-main);font-size:0.82rem;font-weight:700;letter-spacing:0.06em;text-decoration:none;padding:0.85rem 1.8rem;border-radius:6px;border:none;cursor:pointer;transition:all 0.2s}
+.btn-green:hover{background:var(--teal);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,255,136,0.3)}
+.btn-outline-g{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--green);font-family:var(--font-main);font-size:0.82rem;font-weight:600;letter-spacing:0.06em;text-decoration:none;padding:0.85rem 1.8rem;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:all 0.2s}
+.btn-outline-g:hover{border-color:var(--green);background:var(--green-dim)}
+
+/* Hero right — terminal window */
+.terminal{background:rgba(0,0,0,0.7);border:1px solid rgba(0,255,136,0.15);border-radius:14px;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,0.8),0 0 60px rgba(0,255,136,0.06),inset 0 1px 0 rgba(0,255,136,0.08);backdrop-filter:blur(20px)}
+.terminal-bar{background:var(--card);padding:0.8rem 1.2rem;display:flex;align-items:center;gap:0.5rem;border-bottom:1px solid var(--border)}
+.tb-dot{width:10px;height:10px;border-radius:50%}
+.tb-dot:nth-child(1){background:#ff5f57}.tb-dot:nth-child(2){background:#febc2e}.tb-dot:nth-child(3){background:#28c840}
+.terminal-title{font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);margin-left:0.5rem}
+.terminal-body{padding:1.5rem;font-family:var(--font-mono);font-size:0.78rem;line-height:1.9;min-height:300px}
+.t-line{color:rgba(0,255,136,0.4)}
+.t-cmd{color:var(--white)}
+.t-out{color:var(--green)}
+.t-out2{color:var(--teal)}
+.t-cursor{display:inline-block;width:8px;height:14px;background:var(--green);animation:blink 1s infinite;vertical-align:middle}
+
+/* ── SERVICES ORBIT ── */
+#services{text-align:center;padding:6rem 5vw}
+.orbit-container{position:relative;width:500px;height:500px;margin:4rem auto;flex-shrink:0}
+.orbit-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:90px;height:90px;background:linear-gradient(135deg,var(--green),var(--teal));border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:900;color:#000;box-shadow:0 0 40px rgba(0,255,136,0.4);z-index:10;cursor:pointer}
+.orbit-ring{position:absolute;top:50%;left:50%;border:1px solid rgba(0,255,136,0.1);border-radius:50%;transform:translate(-50%,-50%);animation:spin-slow linear infinite}
+.ring1{width:240px;height:240px;animation-duration:20s}
+.ring2{width:380px;height:380px;animation-duration:32s;animation-direction:reverse}
+.ring3{width:490px;height:490px;animation-duration:45s}
+@keyframes spin-slow{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.orbit-planet{position:absolute;width:70px;height:70px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.3s,box-shadow 0.3s;font-size:1.4rem;border:1px solid rgba(0,255,136,0.18);gap:3px;backdrop-filter:blur(10px)}
+.orbit-planet:hover{transform:scale(1.25);box-shadow:0 0 30px rgba(0,255,136,0.4),0 0 60px rgba(0,255,136,0.15),inset 0 1px 0 rgba(255,255,255,0.1);z-index:20}
+.orbit-planet .p-label{font-size:0.52rem;font-family:var(--font-mono);letter-spacing:0.08em;text-transform:uppercase;color:var(--green);line-height:1}
+.pl1{background:radial-gradient(circle,rgba(191,95,255,0.15),rgba(0,0,0,0.9));border-color:rgba(191,95,255,0.3);top:10%;left:50%;transform:translateX(-50%)}
+.pl2{background:radial-gradient(circle,rgba(0,229,204,0.15),rgba(0,0,0,0.9));border-color:rgba(0,229,204,0.3);right:5%;top:35%}
+.pl3{background:radial-gradient(circle,rgba(0,255,136,0.15),rgba(0,0,0,0.9));border-color:rgba(0,255,136,0.3);right:5%;bottom:35%}
+.pl4{background:radial-gradient(circle,rgba(255,140,0,0.15),rgba(0,0,0,0.9));border-color:rgba(255,140,0,0.3);bottom:10%;left:50%;transform:translateX(-50%)}
+.pl5{background:radial-gradient(circle,rgba(255,45,120,0.15),rgba(0,0,0,0.9));border-color:rgba(255,45,120,0.3);left:5%;bottom:35%}
+.pl6{background:radial-gradient(circle,rgba(0,136,255,0.15),rgba(0,0,0,0.9));border-color:rgba(0,136,255,0.3);left:5%;top:35%}
+
+/* Service modal */
+.svc-modal{display:none;position:fixed;inset:0;z-index:800;align-items:center;justify-content:center;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px)}
+.svc-modal.open{display:flex}
+.svc-modal-box{background:rgba(0,0,0,0.85);border:1px solid rgba(0,255,136,0.2);border-radius:20px;padding:2.5rem;max-width:480px;width:90%;position:relative;animation:fadeUp 0.3s ease;backdrop-filter:blur(30px);box-shadow:0 30px 80px rgba(0,0,0,0.9),0 0 60px rgba(0,255,136,0.08),inset 0 1px 0 rgba(0,255,136,0.1)}
+.svc-modal-close{position:absolute;top:1rem;right:1.2rem;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;font-family:var(--font-mono)}
+.svc-modal-close:hover{color:var(--green)}
+.svc-modal-ic{font-size:3rem;margin-bottom:1rem;display:block}
+.svc-modal-name{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--white);margin-bottom:0.4rem}
+.svc-modal-price{font-family:var(--font-mono);font-size:0.85rem;color:var(--green);margin-bottom:1rem}
+.svc-modal-desc{font-size:0.88rem;color:var(--muted);line-height:1.75;margin-bottom:1.5rem}
+.svc-modal-tags{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.smt{font-size:0.68rem;color:var(--green);border:1px solid var(--border);padding:0.2rem 0.65rem;border-radius:4px;font-family:var(--font-mono)}
+
+/* ── CV UPGRADER ── */
+#cv-upgrader{background:rgba(0,0,0,0.75);border:1px solid rgba(0,255,136,0.12);border-radius:20px;padding:3rem;max-width:900px;margin:0 auto;backdrop-filter:blur(20px);box-shadow:0 20px 60px rgba(0,0,0,0.8),inset 0 1px 0 rgba(0,255,136,0.06)}
+.upgrader-split{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.upgrader-input-area{position:relative}
+.upgrader-textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1.2rem;color:var(--white);font-family:var(--font-main);font-size:0.9rem;line-height:1.7;resize:none;height:180px;outline:none;transition:border-color 0.2s}
+.upgrader-textarea:focus{border-color:var(--green)}
+.upgrader-textarea::placeholder{color:var(--muted)}
+.upgrader-btn{width:100%;background:linear-gradient(135deg,var(--green),var(--teal));color:#000;font-family:var(--font-mono);font-size:0.78rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:0.9rem;border-radius:8px;border:none;cursor:pointer;margin-top:1rem;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.upgrader-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,255,136,0.3)}
+.scan-line{display:none;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent);border-radius:2px;margin-top:0.5rem;animation:scan 1.5s ease infinite}
+@keyframes scan{0%,100%{opacity:0.3;transform:scaleX(0.3)}50%{opacity:1;transform:scaleX(1)}}
+.upgrades-out{display:flex;flex-direction:column;gap:0.8rem}
+.upgrade-item{background:rgba(0,0,0,0.7);border:1px solid rgba(0,255,136,0.1);border-radius:10px;padding:1.2rem;opacity:0;transform:translateY(10px);transition:opacity 0.4s,transform 0.4s,border-color 0.2s,box-shadow 0.2s;backdrop-filter:blur(10px)}
+.upgrade-item.show{opacity:1;transform:none}
+.upgrade-item:hover{border-color:rgba(0,255,136,0.4);box-shadow:0 0 20px rgba(0,255,136,0.08)}
+.ui-before{font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem;display:flex;align-items:center;gap:6px}
+.ui-before::before{content:'✗';color:#ff5f57;font-size:0.7rem}
+.ui-after{font-size:0.82rem;color:var(--green);font-weight:600;display:flex;align-items:center;gap:6px;line-height:1.5}
+.ui-after::before{content:'✓';color:var(--green);font-size:0.7rem}
+
+/* ── PORTFOLIO X-RAY ── */
+#portfolio{padding:6rem 5vw}
+.xray-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+.xray-item{border-radius:16px;overflow:hidden;position:relative;aspect-ratio:1;cursor:pointer;border:1px solid rgba(0,255,136,0.1);transition:border-color 0.3s,box-shadow 0.3s}
+.xray-item .final-layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0.8rem;transition:opacity 0.4s;z-index:2}
+.xray-item .skeleton-layer{position:absolute;inset:0;opacity:0;transition:opacity 0.4s;z-index:1;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.xray-item:hover .final-layer{opacity:0}
+.xray-item:hover .skeleton-layer{opacity:1}
+.xi1{background:linear-gradient(135deg,#180a2a,#0d0618)}
+.xi2{background:linear-gradient(135deg,#0a1829,#060e1a)}
+.xi3{background:linear-gradient(135deg,#0a2a14,#041a0a)}
+.xi4{background:linear-gradient(135deg,#2a1400,#1a0a00)}
+.xi5{background:linear-gradient(135deg,#2a0a14,#1a040a)}
+.xi6{background:linear-gradient(135deg,#0f4a32,#1a6b4a)}
+.xi-ic{font-size:3rem}
+.xi-label{font-size:0.72rem;font-family:var(--font-mono);color:var(--green);letter-spacing:0.1em;text-transform:uppercase}
+.xi-hover-tag{position:absolute;top:0.8rem;right:0.8rem;font-family:var(--font-mono);font-size:0.6rem;color:var(--green);border:1px solid rgba(0,255,136,0.3);padding:0.2rem 0.5rem;border-radius:3px;background:rgba(0,0,0,0.7);backdrop-filter:blur(10px);z-index:5;opacity:0;transition:opacity 0.3s;box-shadow:0 0 12px rgba(0,255,136,0.2)}
+.xray-item:hover .xi-hover-tag{opacity:1}
+
+/* ── BLUEPRINT CHECKOUT ── */
+#checkout{padding:6rem 5vw}
+.blueprint-container{background:rgba(0,0,0,0.8);border:1px solid rgba(0,136,255,0.2);border-radius:20px;overflow:hidden;position:relative;backdrop-filter:blur(20px);box-shadow:0 20px 80px rgba(0,0,0,0.8),0 0 60px rgba(0,136,255,0.06),inset 0 1px 0 rgba(0,136,255,0.08)}
+.bp-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(0,136,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,136,255,0.04) 1px,transparent 1px);background-size:30px 30px;pointer-events:none}
+.bp-header{padding:1.5rem 2rem;border-bottom:1px solid rgba(0,136,255,0.15);display:flex;align-items:center;gap:1rem;position:relative;z-index:1}
+.bp-title-row{font-family:var(--font-mono);font-size:0.72rem;color:#0088ff;letter-spacing:0.15em;text-transform:uppercase}
+.bp-status{margin-left:auto;font-family:var(--font-mono);font-size:0.65rem;color:var(--green);display:flex;align-items:center;gap:6px}
+.bp-status::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;box-shadow:0 0 6px var(--green)}
+.bp-body{display:grid;grid-template-columns:1.2fr 1fr;gap:0;position:relative;z-index:1}
+.bp-left{padding:2rem;border-right:1px solid rgba(0,136,255,0.12)}
+.bp-svc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.7rem;margin-bottom:1.5rem}
+.bp-svc-btn{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 0.8rem;text-align:center;cursor:pointer;transition:all 0.2s;font-family:var(--font-mono)}
+.bp-svc-btn:hover{border-color:rgba(0,255,136,0.3);background:rgba(0,255,136,0.04)}
+.bp-svc-btn.selected{border-color:var(--green);background:rgba(0,255,136,0.08)}
+.bp-svc-btn .bsb-ic{font-size:1.6rem;display:block;margin-bottom:0.4rem}
+.bp-svc-btn .bsb-name{font-size:0.65rem;color:var(--white);letter-spacing:0.06em;text-transform:uppercase}
+.bp-svc-btn .bsb-price{font-size:0.62rem;color:var(--green);margin-top:2px}
+.bp-fields{display:flex;flex-direction:column;gap:0.8rem}
+.bp-fi-label{font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;display:block}
+.bp-fi{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:0.75rem 1rem;color:var(--white);font-family:var(--font-main);font-size:0.88rem;outline:none;width:100%;transition:border-color 0.2s}
+.bp-fi:focus{border-color:var(--green)}
+.bp-fi::placeholder{color:var(--muted)}
+textarea.bp-fi{min-height:80px;resize:none;line-height:1.6}
+.bp-submit{width:100%;background:linear-gradient(135deg,var(--green),var(--teal));color:#000;font-family:var(--font-mono);font-size:0.78rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:1rem;border-radius:8px;border:none;cursor:pointer;margin-top:1rem;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.bp-submit:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,255,136,0.3)}
+/* Blueprint right — live drawing */
+.bp-right{padding:2rem;display:flex;flex-direction:column;gap:1rem}
+.bp-drawing{background:rgba(0,0,0,0.6);border-radius:10px;border:1px solid rgba(0,136,255,0.2);padding:1.5rem;flex:1;position:relative;overflow:hidden;min-height:280px;backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(0,136,255,0.1)}
+.bp-drawing-title{font-family:var(--font-mono);font-size:0.65rem;color:#0088ff;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:6px}
+.bp-drawing-title::before{content:'◈';color:#0088ff}
+.bp-drawing-items{display:flex;flex-direction:column;gap:0.6rem}
+.bp-di{display:flex;align-items:center;gap:0.8rem;padding:0.6rem 0.8rem;border:1px solid rgba(0,136,255,0.12);border-radius:6px;background:rgba(0,136,255,0.04);opacity:0;transform:translateX(10px);transition:opacity 0.4s,transform 0.4s}
+.bp-di.show{opacity:1;transform:none}
+.bp-di-ic{font-size:1.1rem;flex-shrink:0}
+.bp-di-name{font-family:var(--font-mono);font-size:0.72rem;color:var(--white);flex:1}
+.bp-di-price{font-family:var(--font-mono);font-size:0.72rem;color:var(--green)}
+.bp-total{border-top:1px solid rgba(0,136,255,0.15);padding-top:0.8rem;display:flex;justify-content:space-between;font-family:var(--font-mono)}
+.bp-total-label{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em}
+.bp-total-val{font-size:0.88rem;font-weight:700;color:var(--green)}
+.bp-compass{position:absolute;bottom:1rem;right:1rem;font-size:1.5rem;opacity:0.15;pointer-events:none}
+
+/* ── REVIEWS ── */
+#reviews{padding:6rem 5vw;background:#020202}
+.rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:3rem}
+.rev-card{background:rgba(0,0,0,0.6);border:1px solid rgba(0,255,136,0.08);border-radius:14px;padding:1.8rem;transition:transform 0.2s,border-color 0.2s,box-shadow 0.2s;backdrop-filter:blur(10px)}
+.rev-card:hover{transform:translateY(-4px);border-color:rgba(0,255,136,0.3);box-shadow:0 8px 40px rgba(0,0,0,0.6),0 0 30px rgba(0,255,136,0.08)}
+.rev-stars{color:var(--green);font-size:0.85rem;letter-spacing:2px;margin-bottom:0.8rem}
+.rev-badge{font-family:var(--font-mono);font-size:0.6rem;color:var(--teal);border:1px solid rgba(0,229,204,0.2);padding:0.15rem 0.55rem;border-radius:3px;margin-left:6px}
+.rev-text{font-size:0.88rem;color:var(--muted);line-height:1.75;font-style:italic;margin-bottom:1.2rem}
+.rev-auth{display:flex;align-items:center;gap:0.8rem}
+.rev-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--teal));display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;color:#000;flex-shrink:0}
+.rev-name{font-size:0.88rem;font-weight:600;color:var(--white)}
+.rev-loc{font-size:0.72rem;color:var(--muted)}
+
+/* ── AI CHAT BOX ── */
+#chat-launcher{position:fixed;bottom:2rem;right:2rem;z-index:9999}
+.chat-fab{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--teal));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(0,255,136,0.4);transition:transform 0.2s;position:relative}
+.chat-fab:hover{transform:scale(1.1)}
+.chat-fab svg{width:26px;height:26px;fill:#000;transition:opacity 0.2s}
+.chat-fab .ic-close{display:none;position:absolute}
+.chat-fab.open .ic-chat{opacity:0}
+.chat-fab.open .ic-close{display:block;opacity:1;fill:#000}
+.chat-fab-badge{position:absolute;top:-3px;right:-3px;width:16px;height:16px;background:#ff5f57;border-radius:50%;border:2px solid var(--bg);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff}
+.chat-panel{position:fixed;bottom:5.5rem;right:2rem;width:360px;max-width:calc(100vw - 2rem);height:540px;max-height:calc(100vh - 8rem);background:rgba(0,0,0,0.88);border:1px solid rgba(0,255,136,0.18);border-radius:20px;backdrop-filter:blur(30px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.95),0 0 60px rgba(0,255,136,0.1),inset 0 1px 0 rgba(0,255,136,0.08);transform:scale(0.85) translateY(20px);opacity:0;pointer-events:none;transform-origin:bottom right;transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1),opacity 0.25s ease;z-index:9998}
+.chat-panel.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all}
+.chat-head{padding:1rem 1.2rem;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.8rem;flex-shrink:0}
+.chat-head-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--teal));display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:#000;flex-shrink:0;position:relative}
+.chat-head-av::after{content:'';position:absolute;bottom:1px;right:1px;width:8px;height:8px;background:#00ff88;border-radius:50%;border:1.5px solid var(--card)}
+.chat-head-name{font-size:0.9rem;font-weight:700;color:var(--white)}
+.chat-head-status{font-size:0.7rem;color:var(--green);display:flex;align-items:center;gap:4px}
+.chat-head-status::before{content:'';width:5px;height:5px;background:var(--green);border-radius:50%;box-shadow:0 0 4px var(--green)}
+.chat-head-close{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem;font-family:var(--font-mono);transition:color 0.2s}
+.chat-head-close:hover{color:var(--white)}
+.chat-msgs{flex:1;overflow-y:auto;padding:1rem 0.8rem;display:flex;flex-direction:column;gap:0.8rem;scroll-behavior:smooth}
+.chat-msgs::-webkit-scrollbar{width:3px}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.welcome-card-chat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem;text-align:center;margin-bottom:0.3rem}
+.wcc-emoji{font-size:2rem;margin-bottom:0.5rem}
+.wcc-title{font-size:0.88rem;font-weight:700;color:var(--white);margin-bottom:0.3rem}
+.wcc-sub{font-size:0.75rem;color:var(--muted);line-height:1.5}
+.quick-chips{display:flex;flex-wrap:wrap;gap:5px}
+.qchip{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 10px;font-size:0.72rem;color:var(--green);cursor:pointer;transition:all 0.2s;font-family:var(--font-mono)}
+.qchip:hover{background:var(--green-dim);border-color:rgba(0,255,136,0.3);transform:translateY(-1px)}
+.msg{display:flex;align-items:flex-end;gap:6px;animation:msgIn 0.3s ease both}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg.user{flex-direction:row-reverse}
+.msg-av{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--teal));display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700;color:#000;flex-shrink:0}
+.msg-bubble{max-width:82%;padding:8px 12px;border-radius:14px;font-size:0.8rem;line-height:1.55}
+.msg.ai .msg-bubble{background:var(--card);border:1px solid var(--border);border-bottom-left-radius:4px;color:var(--white)}
+.msg.user .msg-bubble{background:linear-gradient(135deg,#0d4a32,#1a6b4a);border-bottom-right-radius:4px;color:#fff}
+.msg-time{font-size:0.6rem;color:var(--muted);margin-top:3px;opacity:0.7}
+.msg.user .msg-time{text-align:right}
+.typing-ind{display:flex;align-items:center;gap:6px;animation:msgIn 0.3s ease both}
+.typing-dots{background:var(--card);border:1px solid var(--border);border-radius:14px;border-bottom-left-radius:4px;padding:8px 14px;display:flex;gap:3px;align-items:center}
+.typing-dots span{width:5px;height:5px;background:var(--green);border-radius:50%;animation:typingDot 1.2s infinite}
+.typing-dots span:nth-child(2){animation-delay:0.2s}
+.typing-dots span:nth-child(3){animation-delay:0.4s}
+@keyframes typingDot{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-5px);opacity:1}}
+.chat-input-area{padding:0.8rem;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.chat-input-row{display:flex;gap:6px;align-items:flex-end;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px 6px 6px 12px;transition:border-color 0.2s}
+.chat-input-row:focus-within{border-color:rgba(0,255,136,0.3)}
+.chat-textarea{flex:1;background:transparent;border:none;outline:none;resize:none;color:var(--white);font-family:var(--font-main);font-size:0.82rem;line-height:1.5;max-height:80px;min-height:18px;padding:2px 0}
+.chat-textarea::placeholder{color:var(--muted)}
+.chat-send-btn{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--green),var(--teal));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.15s}
+.chat-send-btn:hover{transform:scale(1.1)}
+.chat-send-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.chat-send-btn svg{width:14px;height:14px;fill:#000}
+.chat-footer{text-align:center;font-size:0.62rem;color:var(--muted);margin-top:6px;opacity:0.6}
+
+/* ── WA FLOAT ── */
+.wa-float{position:fixed;bottom:2rem;left:2rem;z-index:9000;background:#25D366;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 4px 18px rgba(37,211,102,0.4);animation:wap 2.5s infinite}
+.wa-float svg{width:24px;height:24px;fill:white}
+@keyframes wap{0%,100%{box-shadow:0 4px 18px rgba(37,211,102,0.4)}50%{box-shadow:0 4px 26px rgba(37,211,102,0.7),0 0 0 8px rgba(37,211,102,0.08)}}
+
+/* ── FOOTER ── */
+footer{background:var(--surface);border-top:1px solid var(--border);padding:3rem 5vw 2rem;position:relative;z-index:1}
+.ft-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem;padding-bottom:2.5rem;border-bottom:1px solid var(--border)}
+.ft-logo{font-family:var(--font-mono);font-size:1.1rem;font-weight:700;color:var(--green);display:block;margin-bottom:0.6rem;text-decoration:none}
+.ft-desc{font-size:0.82rem;color:var(--muted);line-height:1.7;max-width:200px}
+.ft-col-t{font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--green);margin-bottom:1rem;opacity:0.7}
+.ft-links{list-style:none;display:flex;flex-direction:column;gap:0.6rem}
+.ft-links a{font-size:0.82rem;color:var(--muted);text-decoration:none;transition:color 0.2s}
+.ft-links a:hover{color:var(--green)}
+.ft-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.ft-copy{font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);opacity:0.5}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* RESPONSIVE */
+@media(max-width:1024px){.hero-grid{grid-template-columns:1fr}.terminal{display:none}.xray-grid{grid-template-columns:1fr 1fr}.bp-body{grid-template-columns:1fr}.bp-right{border-top:1px solid rgba(0,136,255,0.12)}.rev-grid{grid-template-columns:1fr 1fr}.ft-grid{grid-template-columns:1fr 1fr}.upgrader-split{grid-template-columns:1fr}}
+@media(max-width:768px){nav{padding:1rem 4vw}.nav-links{display:none}.hamburger{display:flex}.orbit-container{width:340px;height:340px}.orbit-center{width:70px;height:70px;font-size:0.85rem}.orbit-planet{width:54px;height:54px;font-size:1.1rem}.ring1{width:180px;height:180px}.ring2{width:290px;height:290px}.ring3{width:340px;height:340px}.pl1{top:8%}.pl2{right:2%}.pl3{right:2%}.pl4{bottom:8%}.pl5{left:2%}.pl6{left:2%}.xray-grid{grid-template-columns:1fr}.bp-svc-grid{grid-template-columns:1fr 1fr}.rev-grid{grid-template-columns:1fr}.ft-grid{grid-template-columns:1fr}.chat-panel{right:0.5rem;width:calc(100vw - 1rem);bottom:4.5rem}}
+@media(max-width:480px){.orbit-container{width:280px;height:280px}}
+</style>
+</head>
+<body>
+
+<!-- Cursor crosshair -->
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- Mute Button -->
+<button id="mute-btn" onclick="toggleMute()" title="Toggle sounds">
+  <span id="mute-icon">🔊</span> <span id="mute-label">Sound On</span>
+</button>
+
+<!-- Boot Screen -->
+<div id="boot">
+  <div class="boot-logo">Elphas Kiyai · Digital Workstation</div>
+  <button id="power-btn" onclick="bootUp()">
+    <svg viewBox="0 0 24 24"><path d="M12 2v10M4.93 5.93a10 10 0 1 0 14.14 0"/></svg>
+  </button>
+  <p class="boot-hint">Click to power on</p>
+  <div class="boot-progress" id="boot-progress"><div class="boot-bar" id="boot-bar"></div></div>
+  <div class="boot-log" id="boot-log"></div>
+</div>
+
+<!-- Live Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#hero" onclick="closeMobile()">Home</a>
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#cv-section" onclick="closeMobile()">CV Upgrade</a>
+  <a href="#portfolio" onclick="closeMobile()">Portfolio</a>
+  <a href="#reviews" onclick="closeMobile()">Reviews</a>
+  <a href="#checkout" onclick="closeMobile()">Order</a>
+</div>
+
+<!-- Nav -->
+<div id="main">
+<nav>
+  <a href="#hero" class="logo" style="text-decoration:none"><svg class="logo-icon" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="url(#lnws)"/><text x="20" y="28" font-family="Playfair Display,Georgia,serif" font-size="17" font-weight="900" fill="#fff" text-anchor="middle" letter-spacing="-0.5">EK</text><defs><linearGradient id="lnws" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#0d9488"/><stop offset="100%" stop-color="#0a2818"/></linearGradient></defs></svg><div class="logo-text"><span style="font-family:'Space Grotesk',sans-serif;font-size:1.35rem;font-weight:900;color:var(--green);letter-spacing:-0.01em">El<span style="color:var(--teal)">phas</span></span><span style="font-size:0.44rem;letter-spacing:0.26em;text-transform:uppercase;color:var(--muted);margin-top:1px;display:block">Digital Services</span></div></a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#cv-section">CV Upgrade</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#checkout">Order</a></li>
+    <li><a href="https://wa.me/256741312864?text=Hello!" class="nav-cta" target="_blank">Get Started →</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" onclick="toggleMobile()"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-tag">System Online · Kampala, Uganda</div>
+      <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2.8rem,6vw,5.5rem);font-weight:900;color:var(--white);line-height:1.05;margin-bottom:1.2rem">Your Brand,<br><em style="color:var(--green);font-style:italic">Engineered</em><br>to Perfection</h1>
+      <p style="font-size:1rem;color:var(--muted);max-width:460px;line-height:1.85">CV writing, logo design, websites, posters and branding — delivered in 24 hours by <strong style="color:var(--white)">Elphas Kiyai</strong>, Kampala's premium digital studio.</p>
+      <div class="hero-btns">
+        <a href="#checkout" class="btn-green">🚀 Start a Project</a>
+        <a href="#services" class="btn-outline-g">Explore Services</a>
+      </div>
+      <div class="hero-stats">
+        <div><span class="hs-n">6</span><span class="hs-l">Services</span></div>
+        <div><span class="hs-n">24h</span><span class="hs-l">Delivery</span></div>
+        <div><span class="hs-n">5.0★</span><span class="hs-l">Rated</span></div>
+        <div><span class="hs-n">KLA</span><span class="hs-l">Kampala</span></div>
+      </div>
+    </div>
+    <div class="terminal reveal">
+      <div class="terminal-bar"><div class="tb-dot"></div><div class="tb-dot"></div><div class="tb-dot"></div><span class="terminal-title">elphas-studio — bash</span></div>
+      <div class="terminal-body" id="terminal-out"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SERVICES ORBIT ══ -->
+<section id="services" style="text-align:center">
+  <div class="sec-label" style="justify-content:center">Services Menu</div>
+  <h2 class="sec-h" style="text-align:center">Choose Your <em>Service</em></h2>
+  <p class="sec-sub" style="margin:0 auto 1rem;text-align:center">Click any service to see details and order instantly.</p>
+  <div class="orbit-container">
+    <div class="orbit-ring ring1"></div>
+    <div class="orbit-ring ring2"></div>
+    <div class="orbit-ring ring3"></div>
+    <div class="orbit-center" onclick="openSvc('brand')">Elphas</div>
+    <div class="orbit-planet pl1" onclick="openSvc('cv')"><span>📄</span><span class="p-label">CV</span></div>
+    <div class="orbit-planet pl2" onclick="openSvc('logo')"><span>🎨</span><span class="p-label">Logo</span></div>
+    <div class="orbit-planet pl3" onclick="openSvc('web')"><span>🌐</span><span class="p-label">Web</span></div>
+    <div class="orbit-planet pl4" onclick="openSvc('poster')"><span>📢</span><span class="p-label">Poster</span></div>
+    <div class="orbit-planet pl5" onclick="openSvc('social')"><span>📱</span><span class="p-label">Social</span></div>
+    <div class="orbit-planet pl6" onclick="openSvc('brand')"><span>💡</span><span class="p-label">Brand</span></div>
+  </div>
+</section>
+
+<!-- Service Modal -->
+<div class="svc-modal" id="svc-modal">
+  <div class="svc-modal-box">
+    <button class="svc-modal-close" onclick="closeSvc()">✕</button>
+    <span class="svc-modal-ic" id="sm-ic"></span>
+    <div class="svc-modal-name" id="sm-name"></div>
+    <div class="svc-modal-price" id="sm-price"></div>
+    <div class="svc-modal-desc" id="sm-desc"></div>
+    <div class="svc-modal-tags" id="sm-tags"></div>
+    <a id="sm-order" href="#" class="btn-green" target="_blank" style="width:100%;justify-content:center;text-decoration:none">💬 Order on WhatsApp</a>
+  </div>
+</div>
+
+<!-- ══ CV UPGRADER ══ -->
+<section id="cv-section" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="sec-label">Career Upgrader</div>
+  <h2 class="sec-h">See Your CV <em>Transformed</em></h2>
+  <p class="sec-sub" style="margin-bottom:3rem">Type your current job description or paste a line from your CV. Watch Elphas upgrade it instantly.</p>
+  <div id="cv-upgrader" class="reveal">
+    <div class="upgrader-split">
+      <div>
+        <label style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);letter-spacing:0.14em;text-transform:uppercase;display:block;margin-bottom:8px">// Paste your current CV line here</label>
+        <textarea class="upgrader-textarea" id="cv-input" placeholder="e.g. Responsible for sales&#10;Managed social media&#10;Did customer service"></textarea>
+        <div class="scan-line" id="scan-line"></div>
+        <button class="upgrader-btn" onclick="upgradeCV()">
+          <span id="upgr-icon">⚡</span>
+          <span id="upgr-txt">Analyse & Upgrade My CV</span>
+        </button>
+      </div>
+      <div>
+        <label style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);letter-spacing:0.14em;text-transform:uppercase;display:block;margin-bottom:8px">// Elphas Upgrades</label>
+        <div class="upgrades-out" id="upgrades-out">
+          <div class="upgrade-item" style="opacity:0.4;background:var(--card)">
+            <div style="font-size:0.8rem;color:var(--muted);text-align:center;padding:2rem">Enter your CV text and click Analyse →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PORTFOLIO X-RAY ══ -->
+<section id="portfolio">
+  <div class="sec-label">Our Work</div>
+  <h2 class="sec-h">Hover to See <em>X-Ray</em></h2>
+  <p class="sec-sub" style="margin-bottom:0">Hover over any piece to see the structure beneath the final design.</p>
+  <div class="xray-grid reveal">
+    <div class="xray-item xi1">
+      <div class="xi-hover-tag">X-RAY VIEW</div>
+      <div class="final-layer"><span class="xi-ic">🎨</span><span class="xi-label">Logo Design</span></div>
+      <div class="skeleton-layer">
+        <svg width="100%" height="100%" viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="80" r="60" stroke="rgba(0,255,136,0.3)" stroke-width="1" stroke-dasharray="4 3"/>
+          <circle cx="80" cy="80" r="40" stroke="rgba(0,229,204,0.25)" stroke-width="1"/>
+          <circle cx="80" cy="80" r="20" stroke="rgba(0,255,136,0.4)" stroke-width="1"/>
+          <line x1="20" y1="80" x2="140" y2="80" stroke="rgba(0,255,136,0.2)" stroke-width="0.5" stroke-dasharray="3 3"/>
+          <line x1="80" y1="20" x2="80" y2="140" stroke="rgba(0,255,136,0.2)" stroke-width="0.5" stroke-dasharray="3 3"/>
+          <polygon points="80,30 100,70 140,70 110,95 120,135 80,110 40,135 50,95 20,70 60,70" stroke="rgba(0,229,204,0.3)" stroke-width="1" fill="none"/>
+          <text x="80" y="84" text-anchor="middle" font-family="monospace" font-size="8" fill="rgba(0,255,136,0.5)">GRID SYSTEM</text>
+        </svg>
+      </div>
+    </div>
+    <div class="xray-item xi2">
+      <div class="xi-hover-tag">X-RAY VIEW</div>
+      <div class="final-layer"><span class="xi-ic">📄</span><span class="xi-label">CV Design</span></div>
+      <div class="skeleton-layer">
+        <svg width="80%" height="80%" viewBox="0 0 120 150" fill="none">
+          <rect x="5" y="5" width="110" height="140" rx="4" stroke="rgba(0,255,136,0.25)" stroke-width="1" stroke-dasharray="3 2"/>
+          <rect x="15" y="15" width="90" height="12" rx="2" stroke="rgba(0,229,204,0.3)" stroke-width="0.8" fill="rgba(0,229,204,0.05)"/>
+          <rect x="15" y="35" width="50" height="5" rx="1" stroke="rgba(0,255,136,0.2)" stroke-width="0.5"/>
+          <rect x="15" y="44" width="90" height="3" rx="1" stroke="rgba(0,255,136,0.15)" stroke-width="0.5"/>
+          <rect x="15" y="50" width="75" height="3" rx="1" stroke="rgba(0,255,136,0.15)" stroke-width="0.5"/>
+          <rect x="15" y="65" width="40" height="4" rx="1" stroke="rgba(0,229,204,0.25)" stroke-width="0.8"/>
+          <rect x="15" y="73" width="90" height="2.5" rx="1" stroke="rgba(0,255,136,0.1)" stroke-width="0.5"/>
+          <rect x="15" y="79" width="80" height="2.5" rx="1" stroke="rgba(0,255,136,0.1)" stroke-width="0.5"/>
+          <line x1="5" y1="60" x2="115" y2="60" stroke="rgba(0,255,136,0.12)" stroke-width="0.5"/>
+          <text x="60" y="105" text-anchor="middle" font-family="monospace" font-size="6" fill="rgba(0,255,136,0.4)">LAYOUT GRID</text>
+        </svg>
+      </div>
+    </div>
+    <div class="xray-item xi3">
+      <div class="xi-hover-tag">X-RAY VIEW</div>
+      <div class="final-layer"><span class="xi-ic">📢</span><span class="xi-label">Poster Design</span></div>
+      <div class="skeleton-layer">
+        <svg width="80%" height="80%" viewBox="0 0 130 160" fill="none">
+          <rect x="5" y="5" width="120" height="150" rx="4" stroke="rgba(0,255,136,0.2)" stroke-width="1" stroke-dasharray="4 3"/>
+          <rect x="15" y="15" width="100" height="60" rx="3" stroke="rgba(0,229,204,0.25)" stroke-width="0.8" stroke-dasharray="2 2"/>
+          <line x1="5" y1="53" x2="125" y2="53" stroke="rgba(0,255,136,0.15)" stroke-width="0.5"/>
+          <rect x="15" y="85" width="65" height="8" rx="2" stroke="rgba(0,229,204,0.3)" stroke-width="0.8"/>
+          <rect x="15" y="97" width="100" height="4" rx="1" stroke="rgba(0,255,136,0.15)" stroke-width="0.5"/>
+          <rect x="15" y="104" width="85" height="4" rx="1" stroke="rgba(0,255,136,0.15)" stroke-width="0.5"/>
+          <rect x="35" y="120" width="60" height="20" rx="10" stroke="rgba(0,229,204,0.35)" stroke-width="1"/>
+          <text x="65" y="133" text-anchor="middle" font-family="monospace" font-size="6" fill="rgba(0,229,204,0.5)">CTA BUTTON</text>
+          <text x="65" y="75" text-anchor="middle" font-family="monospace" font-size="5.5" fill="rgba(0,255,136,0.35)">HERO IMAGE</text>
+        </svg>
+      </div>
+    </div>
+    <div class="xray-item xi4">
+      <div class="xi-hover-tag">X-RAY VIEW</div>
+      <div class="final-layer"><span class="xi-ic">🌐</span><span class="xi-label">Website</span></div>
+      <div class="skeleton-layer">
+        <svg width="90%" height="90%" viewBox="0 0 160 120" fill="none">
+          <rect x="2" y="2" width="156" height="116" rx="4" stroke="rgba(0,255,136,0.2)" stroke-width="1"/>
+          <rect x="2" y="2" width="156" height="18" rx="4" stroke="rgba(0,229,204,0.3)" stroke-width="0.8" fill="rgba(0,229,204,0.04)"/>
+          <rect x="8" y="8" width="30" height="6" rx="2" stroke="rgba(0,229,204,0.4)" stroke-width="0.8"/>
+          <rect x="55" y="7" width="20" height="4" rx="1" stroke="rgba(0,255,136,0.2)" stroke-width="0.5"/>
+          <rect x="80" y="7" width="20" height="4" rx="1" stroke="rgba(0,255,136,0.2)" stroke-width="0.5"/>
+          <rect x="105" y="7" width="20" height="4" rx="1" stroke="rgba(0,255,136,0.2)" stroke-width="0.5"/>
+          <rect x="10" y="28" width="70" height="40" rx="2" stroke="rgba(0,255,136,0.2)" stroke-width="0.8" stroke-dasharray="2 2"/>
+          <rect x="10" y="72" width="40" height="6" rx="1" stroke="rgba(0,229,204,0.3)" stroke-width="0.8"/>
+          <rect x="90" y="28" width="66" height="60" rx="2" stroke="rgba(0,229,204,0.25)" stroke-width="0.8" stroke-dasharray="3 2"/>
+          <text x="80" y="115" text-anchor="middle" font-family="monospace" font-size="5" fill="rgba(0,255,136,0.35)">WIREFRAME v1.0</text>
+        </svg>
+      </div>
+    </div>
+    <div class="xray-item xi5">
+      <div class="xi-hover-tag">X-RAY VIEW</div>
+      <div class="final-layer"><span class="xi-ic">📱</span><span class="xi-label">Social Media</span></div>
+      <div class="skeleton-layer">
+        <svg width="80%" height="80%" viewBox="0 0 130 130" fill="none">
+          <rect x="5" y="5" width="120" height="120" rx="16" stroke="rgba(0,255,136,0.25)" stroke-width="1" stroke-dasharray="3 2"/>
+          <circle cx="25" cy="25" r="14" stroke="rgba(0,229,204,0.3)" stroke-width="0.8"/>
+          <rect x="45" y="16" width="55" height="5" rx="2" stroke="rgba(0,255,136,0.2)" stroke-width="0.7"/>
+          <rect x="45" y="25" width="35" height="3.5" rx="1" stroke="rgba(0,255,136,0.15)" stroke-width="0.5"/>
+          <rect x="5" y="45" width="120" height="60" rx="4" stroke="rgba(0,229,204,0.2)" stroke-width="0.8" stroke-dasharray="2 2"/>
+          <line x1="5" y1="75" x2="125" y2="75" stroke="rgba(0,255,136,0.1)" stroke-width="0.5"/>
+          <text x="65" y="110" text-anchor="middle" font-family="monospace" font-size="5.5" fill="rgba(0,255,136,0.35)">PROFILE LAYOUT</text>
+        </svg>
+      </div>
+    </div>
+    <div class="xray-item xi6">
+      <div class="xi-hover-tag">X-RAY VIEW</div>
+      <div class="final-layer"><span class="xi-ic">💡</span><span class="xi-label">Brand Identity</span></div>
+      <div class="skeleton-layer">
+        <svg width="85%" height="85%" viewBox="0 0 150 150" fill="none">
+          <rect x="10" y="10" width="60" height="60" rx="4" stroke="rgba(0,255,136,0.25)" stroke-width="1" stroke-dasharray="3 2"/>
+          <rect x="80" y="10" width="60" height="28" rx="4" stroke="rgba(0,229,204,0.25)" stroke-width="0.8"/>
+          <rect x="80" y="10" width="28" height="28" rx="4" fill="rgba(0,255,136,0.08)" stroke="none"/>
+          <rect x="80" y="45" width="28" height="28" rx="4" fill="rgba(0,229,204,0.08)" stroke="rgba(0,229,204,0.25)" stroke-width="0.8"/>
+          <rect x="112" y="45" width="28" height="28" rx="4" fill="rgba(0,136,255,0.08)" stroke="rgba(0,136,255,0.25)" stroke-width="0.8"/>
+          <rect x="10" y="80" width="130" height="16" rx="4" stroke="rgba(0,255,136,0.3)" stroke-width="0.8" fill="rgba(0,255,136,0.04)"/>
+          <rect x="10" y="102" width="130" height="8" rx="2" stroke="rgba(0,255,136,0.15)" stroke-width="0.5"/>
+          <rect x="10" y="114" width="90" height="8" rx="2" stroke="rgba(0,255,136,0.15)" stroke-width="0.5"/>
+          <text x="40" y="44" text-anchor="middle" font-family="monospace" font-size="5.5" fill="rgba(0,255,136,0.4)">LOGO AREA</text>
+          <text x="75" y="145" text-anchor="middle" font-family="monospace" font-size="5" fill="rgba(0,255,136,0.3)">BRAND SYSTEM</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ BLUEPRINT CHECKOUT ══ -->
+<section id="checkout">
+  <div class="sec-label">Project Blueprint</div>
+  <h2 class="sec-h">Commission Your <em>Project</em></h2>
+  <p class="sec-sub" style="margin-bottom:3rem">Select your services below and watch the blueprint build itself. Then fire it straight to Elphas on WhatsApp.</p>
+  <div class="blueprint-container reveal">
+    <div class="bp-grid-bg"></div>
+    <div class="bp-header">
+      <span style="font-size:1rem">📐</span>
+      <div>
+        <div class="bp-title-row">// PROJECT BLUEPRINT — ELPHAS KIYAI DIGITAL STUDIO</div>
+        <div style="font-family:var(--font-mono);font-size:0.6rem;color:var(--muted);margin-top:2px">Kampala, Uganda · +256 741 312 864</div>
+      </div>
+      <div class="bp-status">System Ready</div>
+    </div>
+    <div class="bp-body">
+      <div class="bp-left">
+        <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.8rem">01 · Select Services</div>
+        <div class="bp-svc-grid">
+          <div class="bp-svc-btn selected" data-svc="CV Writing" data-price="25000" onclick="toggleBpSvc(this)"><span class="bsb-ic">📄</span><span class="bsb-name">CV</span><span class="bsb-price">25k+</span></div>
+          <div class="bp-svc-btn" data-svc="Logo Design" data-price="40000" onclick="toggleBpSvc(this)"><span class="bsb-ic">🎨</span><span class="bsb-name">Logo</span><span class="bsb-price">40k+</span></div>
+          <div class="bp-svc-btn" data-svc="Poster/Flyer" data-price="20000" onclick="toggleBpSvc(this)"><span class="bsb-ic">📢</span><span class="bsb-name">Poster</span><span class="bsb-price">20k+</span></div>
+          <div class="bp-svc-btn" data-svc="Website" data-price="150000" onclick="toggleBpSvc(this)"><span class="bsb-ic">🌐</span><span class="bsb-name">Website</span><span class="bsb-price">150k+</span></div>
+          <div class="bp-svc-btn" data-svc="Social Media Setup" data-price="30000" onclick="toggleBpSvc(this)"><span class="bsb-ic">📱</span><span class="bsb-name">Social</span><span class="bsb-price">30k+</span></div>
+          <div class="bp-svc-btn" data-svc="Business Branding" data-price="60000" onclick="toggleBpSvc(this)"><span class="bsb-ic">💡</span><span class="bsb-name">Brand</span><span class="bsb-price">60k+</span></div>
+        </div>
+        <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.8rem;margin-top:1.5rem">02 · Your Details</div>
+        <div class="bp-fields">
+          <div><span class="bp-fi-label">Full Name</span><input class="bp-fi" type="text" id="bp-name" placeholder="e.g. John Mukasa"></div>
+          <div><span class="bp-fi-label">Phone Number</span><input class="bp-fi" type="tel" id="bp-phone" placeholder="e.g. +256 771 234 567"></div>
+          <div><span class="bp-fi-label">Project Notes (Optional)</span><textarea class="bp-fi" id="bp-notes" placeholder="Style preferences, business name, deadline…"></textarea></div>
+        </div>
+        <button class="bp-submit" onclick="submitBlueprint()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Send Blueprint to Elphas via WhatsApp
+        </button>
+      </div>
+      <div class="bp-right">
+        <div class="bp-drawing">
+          <div class="bp-drawing-title">Live Blueprint Preview</div>
+          <div class="bp-drawing-items" id="bp-drawing-items"></div>
+          <div class="bp-total" id="bp-total" style="display:none">
+            <span class="bp-total-label">Estimated Total</span>
+            <span class="bp-total-val" id="bp-total-val">UGX 0</span>
+          </div>
+          <span class="bp-compass">📐</span>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem">
+          <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.7rem">// Delivery Promise</div>
+          <div style="display:flex;flex-direction:column;gap:0.5rem">
+            <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--white)"><span style="color:var(--green)">⚡</span> Most orders delivered in 24 hours</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--white)"><span style="color:var(--green)">✅</span> Free revisions until you're happy</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--white)"><span style="color:var(--green)">💰</span> Pay via Mobile Money on delivery</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--white)"><span style="color:var(--green)">📞</span> +256 741 312 864 · Elphas Kiyai</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ REVIEWS ══ -->
+<section id="reviews">
+  <div class="sec-label">Client Reviews</div>
+  <h2 class="sec-h">5.0 Stars <em>Every Time</em></h2>
+  <div class="rev-grid">
+    <div class="rev-card reveal"><div class="rev-stars">★★★★★ <span class="rev-badge">CV Writing</span></div><p class="rev-text">"Got my CV in less than a day — looked so professional. Got called for interview that same week!"</p><div class="rev-auth"><div class="rev-av">BM</div><div><div class="rev-name">Brian Mugisha</div><div class="rev-loc">📍 Kampala</div></div></div></div>
+    <div class="rev-card reveal"><div class="rev-stars">★★★★★ <span class="rev-badge">Logo Design</span></div><p class="rev-text">"My logo is exactly what I imagined. Clean, modern, professional. Everyone asks who designed it!"</p><div class="rev-auth"><div class="rev-av">SK</div><div><div class="rev-name">Sarah Nakato</div><div class="rev-loc">📍 Kampala</div></div></div></div>
+    <div class="rev-card reveal"><div class="rev-stars">★★★★★ <span class="rev-badge">Website</span></div><p class="rev-text">"My business website looks amazing. Clients compliment it every time. Elphas understood perfectly!"</p><div class="rev-auth"><div class="rev-av">RA</div><div><div class="rev-name">Rebecca Atim</div><div class="rev-loc">📍 Kampala</div></div></div></div>
+    <div class="rev-card reveal"><div class="rev-stars">★★★★★ <span class="rev-badge">Poster</span></div><p class="rev-text">"Needed a poster urgently. Delivered in hours and it was absolutely amazing. Very professional!"</p><div class="rev-auth"><div class="rev-av">JO</div><div><div class="rev-name">Julius Okello</div><div class="rev-loc">📍 Kampala</div></div></div></div>
+    <div class="rev-card reveal"><div class="rev-stars">★★★★★ <span class="rev-badge">Social Media</span></div><p class="rev-text">"My Instagram page looks so official now. Got my first customer through it 3 days after setup!"</p><div class="rev-auth"><div class="rev-av">DK</div><div><div class="rev-name">David Kizza</div><div class="rev-loc">📍 Kampala</div></div></div></div>
+    <div class="rev-card reveal"><div class="rev-stars">★★★★★ <span class="rev-badge">Branding</span></div><p class="rev-text">"The full branding package was incredible value. Got a logo, colours and brand kit. So professional!"</p><div class="rev-auth"><div class="rev-av">PM</div><div><div class="rev-name">Proscovia Mbabazi</div><div class="rev-loc">📍 Kampala</div></div></div></div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="ft-grid">
+    <div><a href="#hero" class="logo" style="text-decoration:none"><svg class="logo-icon" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="url(#lfws)"/><text x="20" y="28" font-family="Playfair Display,Georgia,serif" font-size="17" font-weight="900" fill="#fff" text-anchor="middle" letter-spacing="-0.5">EK</text><defs><linearGradient id="lfws" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#0d9488"/><stop offset="100%" stop-color="#0a2818"/></linearGradient></defs></svg><div class="logo-text"><span style="font-family:'Space Grotesk',sans-serif;font-size:1.35rem;font-weight:900;color:var(--green);letter-spacing:-0.01em">El<span style="color:var(--teal)">phas</span></span><span style="font-size:0.44rem;letter-spacing:0.26em;text-transform:uppercase;color:var(--muted);margin-top:1px;display:block">Digital Services</span></div></a><p class="ft-desc">Elphas Kiyai · Professional digital services for businesses in Kampala, Uganda.</p><p style="font-size:0.78rem;color:var(--green);margin-top:0.8rem;font-family:var(--font-mono)">+256 741 312 864</p></div>
+    <div><div class="ft-col-t">Pages</div><ul class="ft-links"><li><a href="index.html">Classic Site</a></li><li><a href="services.html">Services</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="app.html">App</a></li></ul></div>
+    <div><div class="ft-col-t">Services</div><ul class="ft-links"><li><a href="#services">CV Writing</a></li><li><a href="#services">Logo Design</a></li><li><a href="#services">Posters</a></li><li><a href="#services">Websites</a></li><li><a href="#services">Branding</a></li></ul></div>
+    <div><div class="ft-col-t">Contact</div><ul class="ft-links"><li><a href="https://wa.me/256741312864" target="_blank">WhatsApp: +256 741 312 864</a></li><li><a href="tel:+256741312864">Call: +256 741 312 864</a></li><li><span style="color:var(--muted)">Elphas Kiyai · Kampala, Uganda</span></li></ul></div>
+  </div>
+  <div class="ft-bottom"><span class="ft-copy">© 2025 Elphas Digital Services · Elphas Kiyai · Kampala, Uganda</span><a href="https://wa.me/256741312864" class="btn-green" style="font-size:0.72rem;padding:0.5rem 1.2rem;text-decoration:none" target="_blank">💬 Chat Now</a></div>
+</footer>
+</div><!-- /main -->
+
+<!-- WhatsApp Float -->
+<a href="https://wa.me/256741312864?text=Hello!" class="wa-float" target="_blank"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+
+<!-- AI Chat Widget -->
+<div id="chat-launcher">
+  <button class="chat-fab" id="chatFab" onclick="toggleChat()">
+    <svg class="ic-chat" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+    <svg class="ic-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    <div class="chat-fab-badge">1</div>
+  </button>
+</div>
+
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <div class="chat-head-av">EK</div>
+    <div><div class="chat-head-name">Elphas AI Assistant</div><div class="chat-head-status">Online · Instant replies</div></div>
+    <button class="chat-head-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs">
+    <div class="welcome-card-chat">
+      <div class="wcc-emoji">👋</div>
+      <div class="wcc-title">Hi! I'm Elphas AI</div>
+      <div class="wcc-sub">Ask me anything about our services, pricing, or how to order from Elphas Kiyai!</div>
+    </div>
+    <div class="quick-chips">
+      <div class="qchip" onclick="sendQuick('What services do you offer?')">Services</div>
+      <div class="qchip" onclick="sendQuick('What are your prices?')">Pricing</div>
+      <div class="qchip" onclick="sendQuick('How fast do you deliver?')">Delivery</div>
+      <div class="qchip" onclick="sendQuick('How do I order?')">How to Order</div>
+    </div>
+  </div>
+  <div class="chat-input-area">
+    <div class="chat-input-row">
+      <textarea class="chat-textarea" id="chatInput" placeholder="Ask about our services…" rows="1" onkeydown="handleChatKey(event)" oninput="autoResizeChat(this)"></textarea>
+      <button class="chat-send-btn" id="chatSendBtn" onclick="sendChatMsg()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div class="chat-footer">⚡ Powered by Claude AI · Elphas Kiyai · +256 741 312 864</div>
+  </div>
+</div>
+
+<script>
+// ── AUDIO ENGINE ─────────────────────────────────────────────────────────────
+let audioCtx = null;
+let muted = false;
+
+function getAudioCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+function playSound(type){
+  if(muted) return;
+  try{
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    if(type==='click'){
+      osc.type='sine'; osc.frequency.setValueAtTime(880,ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(440,ctx.currentTime+0.08);
+      gain.gain.setValueAtTime(0.06,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.1);
+      osc.start(ctx.currentTime); osc.stop(ctx.currentTime+0.1);
+    } else if(type==='hover'){
+      osc.type='sine'; osc.frequency.setValueAtTime(660,ctx.currentTime);
+      gain.gain.setValueAtTime(0.025,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.06);
+      osc.start(ctx.currentTime); osc.stop(ctx.currentTime+0.07);
+    } else if(type==='beep'){
+      osc.type='square'; osc.frequency.setValueAtTime(1200,ctx.currentTime);
+      gain.gain.setValueAtTime(0.04,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.05);
+      osc.start(ctx.currentTime); osc.stop(ctx.currentTime+0.06);
+    } else if(type==='boot'){
+      [220,440,880,1100].forEach((f,i)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);
+        o.type='sine'; o.frequency.setValueAtTime(f,ctx.currentTime+i*0.12);
+        g.gain.setValueAtTime(0.05,ctx.currentTime+i*0.12);
+        g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.12+0.1);
+        o.start(ctx.currentTime+i*0.12); o.stop(ctx.currentTime+i*0.12+0.12);
+      });
+    } else if(type==='success'){
+      [523,659,784].forEach((f,i)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);
+        o.type='sine'; o.frequency.setValueAtTime(f,ctx.currentTime+i*0.1);
+        g.gain.setValueAtTime(0.06,ctx.currentTime+i*0.1);
+        g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.1+0.15);
+        o.start(ctx.currentTime+i*0.1); o.stop(ctx.currentTime+i*0.1+0.18);
+      });
+    }
+  }catch(e){}
+}
+function toggleMute(){
+  muted=!muted;
+  document.getElementById('mute-icon').textContent=muted?'🔇':'🔊';
+  document.getElementById('mute-label').textContent=muted?'Muted':'Sound On';
+  document.getElementById('mute-btn').classList.toggle('muted',muted);
+  if(!muted) playSound('click');
+}
+
+// Add click & hover sounds to all interactive elements
+document.addEventListener('click', e=>{
+  if(e.target.closest('button,a,.orbit-planet,.bp-svc-btn,.chip,.qchip,.xray-item')) playSound('click');
+});
+let lastHover='';
+document.addEventListener('mouseover', e=>{
+  const el=e.target.closest('button,a,.orbit-planet,.bp-svc-btn,.chip,.qchip,.nav-links a');
+  if(el && el.id!==lastHover){lastHover=el.id||'x'; playSound('hover')}
+});
+
+// ── CURSOR ────────────────────────────────────────────────────────────────────
+const cur = document.getElementById('cursor');
+const curDot = document.getElementById('cursor-dot');
+const curR = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+
+// Colour zone map — each service orbit planet maps to a neon colour
+const zoneColours = {
+  'pl1':'purple','pl2':'teal','pl3':'green',
+  'pl4':'orange','pl5':'pink','pl6':'blue',
+  'btn-green':'green','nav-cta':'green',
+};
+
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+  curDot.style.left=mx+'px'; curDot.style.top=my+'px';
+});
+
+document.addEventListener('mouseover',e=>{
+  const el = e.target;
+  // Detect zone by closest match
+  let zone='green';
+  const planet=el.closest('.orbit-planet');
+  if(planet){
+    const cls=[...planet.classList].find(c=>zoneColours[c]);
+    if(cls) zone=zoneColours[cls];
+  } else if(el.closest('.svc-modal-box')) zone='teal';
+  else if(el.closest('#checkout')) zone='blue';
+  else if(el.closest('#cv-section')) zone='purple';
+  else if(el.closest('#portfolio')) zone='orange';
+  else if(el.closest('#reviews')) zone='teal';
+  else if(el.closest('.chat-panel')) zone='green';
+  // Remove all hover classes
+  document.body.className=document.body.className.replace(/hover-\w+/g,'').trim();
+  document.body.classList.add('hover-'+zone);
+  // Interactive element
+  const isInteractive=el.closest('a,button,.orbit-planet,.qchip,.chip,.xray-item,.bp-svc-btn');
+  document.body.classList.toggle('cursor-hover',!!isInteractive);
+});
+
+document.addEventListener('mousedown',()=>document.body.classList.add('cursor-click'));
+document.addEventListener('mouseup',()=>document.body.classList.remove('cursor-click'));
+
+function animRing(){
+  rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+  curR.style.left=rx+'px'; curR.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+// ── BOOT SEQUENCE ───────────────────────────────────────────────────────────
+function bootUp(){
+  const logs=['Initialising system...','Loading design modules...','Connecting to Kampala servers...','Verifying credentials: Elphas Kiyai...','Loading portfolio data...','Starting Digital Workstation...','System ready. Welcome.'];
+  const bar=document.getElementById('boot-bar');
+  const logEl=document.getElementById('boot-log');
+  const prog=document.getElementById('boot-progress');
+  const hint=document.querySelector('.boot-hint');
+  playSound('boot'); document.getElementById('power-btn').style.display='none';
+  hint.style.display='none';
+  prog.style.display='block';
+  logEl.style.display='block';
+  let i=0,w=0;
+  function next(){
+    if(i<logs.length){
+      const d=document.createElement('div');
+      d.textContent='> '+logs[i];
+      logEl.appendChild(d);
+      logEl.scrollTop=logEl.scrollHeight;
+      w=Math.round((i+1)/logs.length*100);
+      bar.style.width=w+'%';
+      i++;setTimeout(next,260);
+    }else{
+      setTimeout(()=>{
+        document.getElementById('boot').classList.add('done');
+        document.getElementById('main').classList.add('visible'); setTimeout(()=>playSound('success'),400);
+        startBgCanvas();
+        startTerminal();
+        setTimeout(()=>document.getElementById('boot').style.display='none',900);
+      },400);
+    }
+  }
+  next();
+}
+
+// ── BACKGROUND CANVAS ────────────────────────────────────────────────────────
+function startBgCanvas(){
+  const c=document.getElementById('bg-canvas');
+  const ctx=c.getContext('2d');
+  let W=c.width=window.innerWidth,H=c.height=window.innerHeight;
+  window.addEventListener('resize',()=>{W=c.width=window.innerWidth;H=c.height=window.innerHeight});
+  const particles=[];
+  for(let i=0;i<60;i++) particles.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,r:Math.random()*1.5+0.5,op:Math.random()*0.4+0.1});
+  let mouseX=W/2,mouseY=H/2;
+  document.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // grid
+    ctx.strokeStyle='rgba(0,255,136,0.03)';ctx.lineWidth=0.5;
+    for(let x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    // particles + mouse attraction
+    particles.forEach(p=>{
+      const dx=mouseX-p.x,dy=mouseY-p.y,dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<180){p.vx+=dx/dist*0.03;p.vy+=dy/dist*0.03}
+      p.vx*=0.97;p.vy*=0.97;
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,255,136,${p.op})`;ctx.fill();
+    });
+    // connect nearby
+    for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<100){ctx.strokeStyle=`rgba(0,255,136,${0.06*(1-d/100)})`;ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.stroke()}
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ── TERMINAL ─────────────────────────────────────────────────────────────────
+function startTerminal(){
+  const lines=[
+    {t:'t-line',s:'$ elphas --init studio'},
+    {t:'t-out',s:'✓ Loading Elphas Kiyai Digital Studio'},
+    {t:'t-line',s:'$ services --list'},
+    {t:'t-out2',s:'📄 CV Writing       from UGX 25,000'},
+    {t:'t-out2',s:'🎨 Logo Design      from UGX 40,000'},
+    {t:'t-out2',s:'📢 Posters          from UGX 20,000'},
+    {t:'t-out2',s:'🌐 Website Setup    from UGX 150,000'},
+    {t:'t-out2',s:'📱 Social Media     from UGX 30,000'},
+    {t:'t-out2',s:'💡 Branding         from UGX 60,000'},
+    {t:'t-line',s:'$ elphas --status'},
+    {t:'t-out',s:'✓ Available · Kampala, Uganda'},
+    {t:'t-out',s:'✓ 5.0★ Rated · 24h Delivery'},
+    {t:'t-out',s:'✓ Pay on Delivery · Free Revisions'},
+    {t:'t-line',s:'$ contact --wa +256741312864'},
+    {t:'t-out',s:'✓ Opening WhatsApp channel...'},
+  ];
+  const el=document.getElementById('terminal-out');
+  if(!el)return;
+  let i=0;
+  function addLine(){
+    if(i>=lines.length)return;
+    const d=document.createElement('div');
+    d.className=lines[i].t;d.textContent=lines[i].s;
+    el.appendChild(d);el.scrollTop=el.scrollHeight;
+    i++;setTimeout(addLine,i<3?500:200);
+  }
+  setTimeout(addLine,600);
+  const cursor=document.createElement('span');cursor.className='t-cursor';el.appendChild(cursor);
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function toggleMobile(){document.getElementById('mobileMenu').classList.toggle('open');document.getElementById('hamburger').classList.toggle('open')}
+function closeMobile(){document.getElementById('mobileMenu').classList.remove('open');document.getElementById('hamburger').classList.remove('open')}
+
+// ── SERVICES MODAL ────────────────────────────────────────────────────────────
+const svcData={
+  cv:{ic:'📄',name:'CV / Resume Writing',price:'From UGX 25,000',desc:'A professionally written and formatted CV that gets you noticed. Includes layout design, proofreading and formatting. Delivered as Word + PDF files within 24 hours.',tags:['24h Delivery','PDF + Word','Free Revisions'],wa:'I+need+a+CV+written'},
+  logo:{ic:'🎨',name:'Logo Design',price:'From UGX 40,000',desc:'Clean, memorable logos that represent your brand with confidence. High-resolution files in multiple formats. Free revisions until completely satisfied.',tags:['High Res','Multiple Formats','Free Revisions'],wa:'I+need+a+logo+designed'},
+  web:{ic:'🌐',name:'Website Setup',price:'From UGX 150,000',desc:'Professional, mobile-friendly website for your business. Fast loading, WhatsApp integrated and ready to launch. Perfect for businesses in Kampala.',tags:['Mobile Friendly','WhatsApp Linked','Fast Loading'],wa:'I+need+a+website+built'},
+  poster:{ic:'📢',name:'Posters & Flyers',price:'From UGX 20,000',desc:'Eye-catching promotional designs for events and businesses. Print-ready quality delivered fast. Both digital and print formats available.',tags:['Print Ready','Fast Turnaround','Digital & Print'],wa:'I+need+a+poster+designed'},
+  social:{ic:'📱',name:'Social Media Setup',price:'From UGX 30,000',desc:'Complete Facebook, Instagram or TikTok setup. Profile art, bio, cover photo and first posts included. Ready to attract customers immediately.',tags:['Facebook','Instagram','TikTok'],wa:'I+need+social+media+setup'},
+  brand:{ic:'💡',name:'Business Branding',price:'From UGX 60,000',desc:'Business name ideas, logo, colour palette and a complete mini brand kit. Everything to launch your business confidently from day one.',tags:['Name Ideas','Logo Included','Full Brand Kit'],wa:'I+need+branding+for+my+business'},
+};
+function openSvc(id){ playSound("beep");
+  const d=svcData[id];if(!d)return;
+  document.getElementById('sm-ic').textContent=d.ic;
+  document.getElementById('sm-name').textContent=d.name;
+  document.getElementById('sm-price').textContent=d.price;
+  document.getElementById('sm-desc').textContent=d.desc;
+  const tags=document.getElementById('sm-tags');
+  tags.innerHTML=d.tags.map(t=>`<span class="smt">${t}</span>`).join('');
+  document.getElementById('sm-order').href=`https://wa.me/256741312864?text=Hello+Elphas+Kiyai!+${d.wa}.+Please+advise+on+price+and+timeline.+Thank+you!`;
+  document.getElementById('svc-modal').classList.add('open');
+}
+function closeSvc(){document.getElementById('svc-modal').classList.remove('open')}
+document.getElementById('svc-modal').addEventListener('click',e=>{if(e.target===document.getElementById('svc-modal'))closeSvc()})
+
+// ── CV UPGRADER ───────────────────────────────────────────────────────────────
+async function upgradeCV(){
+  const input=document.getElementById('cv-input').value.trim();
+  if(!input){alert('Please enter a CV line to upgrade!');return}
+  const btn=document.querySelector('.upgrader-btn');
+  const icon=document.getElementById('upgr-icon');
+  const txt=document.getElementById('upgr-txt');
+  const scan=document.getElementById('scan-line');
+  const out=document.getElementById('upgrades-out');
+  btn.disabled=true;icon.textContent='⏳';txt.textContent='Analysing with AI...';
+  scan.style.display='block';
+  out.innerHTML='<div style="padding:1.5rem;text-align:center;font-size:0.8rem;color:var(--muted)"><span style="color:var(--green)">⚡</span> Scanning your CV...</div>';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:`You are Elphas Kiyai's CV upgrade assistant. When given a CV line or job description, return EXACTLY 3 improved versions as JSON array. Format: [{"before":"original text","after":"powerful improved version"},{"before":"original text","after":"second improved version"},{"before":"original text","after":"third improved version"}]. Make each "after" version punchy, quantified, action-verb-led and impressive. Return ONLY valid JSON, no extra text.`,messages:[{role:'user',content:`Upgrade this CV line into 3 powerful versions: "${input}"`}]})});
+    const data=await res.json();
+    const text=data.content?.find(b=>b.type==='text')?.text||'[]';
+    const clean=text.replace(/```json|```/g,'').trim();
+    const upgrades=JSON.parse(clean);
+    scan.style.display='none';
+    out.innerHTML='';
+    upgrades.forEach((u,i)=>{
+      const d=document.createElement('div');
+      d.className='upgrade-item';
+      d.innerHTML=`<div class="ui-before">${u.before}</div><div class="ui-after">${u.after}</div>`;
+      out.appendChild(d);
+      setTimeout(()=>d.classList.add('show'),i*150);
+    });
+    icon.textContent='✓';txt.textContent='Upgraded! Try another line';
+  }catch(e){
+    scan.style.display='none';
+    out.innerHTML='<div class="upgrade-item show"><div class="ui-after">AI upgrade ready — message Elphas on WhatsApp to get your full professional CV written!</div></div>';
+    icon.textContent='💬';txt.textContent='Chat with Elphas on WhatsApp';
+    btn.onclick=()=>window.open('https://wa.me/256741312864?text=Hello!+I+need+my+CV+upgraded+professionally.','_blank');
+  }
+  btn.disabled=false;
+}
+
+// ── BLUEPRINT CHECKOUT ────────────────────────────────────────────────────────
+let bpSelected=new Set(['CV Writing']);
+const bpPrices={'CV Writing':25000,'Logo Design':40000,'Poster/Flyer':20000,'Website':150000,'Social Media Setup':30000,'Business Branding':60000};
+const bpIcons={'CV Writing':'📄','Logo Design':'🎨','Poster/Flyer':'📢','Website':'🌐','Social Media Setup':'📱','Business Branding':'💡'};
+function toggleBpSvc(el){ playSound("beep");
+  const svc=el.dataset.svc;
+  if(bpSelected.has(svc)){if(bpSelected.size>1){bpSelected.delete(svc);el.classList.remove('selected')}}
+  else{bpSelected.add(svc);el.classList.add('selected')}
+  updateBlueprint();
+}
+function updateBlueprint(){
+  const container=document.getElementById('bp-drawing-items');
+  const totalEl=document.getElementById('bp-total');
+  const totalValEl=document.getElementById('bp-total-val');
+  container.innerHTML='';
+  let total=0;
+  [...bpSelected].forEach((svc,i)=>{
+    const price=bpPrices[svc]||0;total+=price;
+    const d=document.createElement('div');
+    d.className='bp-di';
+    d.innerHTML=`<span class="bp-di-ic">${bpIcons[svc]||'✦'}</span><span class="bp-di-name">${svc}</span><span class="bp-di-price">UGX ${price.toLocaleString()}+</span>`;
+    container.appendChild(d);
+    setTimeout(()=>d.classList.add('show'),i*100);
+  });
+  totalEl.style.display=bpSelected.size?'flex':'none';
+  totalValEl.textContent='UGX '+total.toLocaleString()+'+';
+}
+function submitBlueprint(){
+  const name=document.getElementById('bp-name').value.trim()||'a client';
+  const phone=document.getElementById('bp-phone').value.trim()||'not provided';
+  const notes=document.getElementById('bp-notes').value.trim();
+  const svcs=[...bpSelected].join(', ');
+  const total=[...bpSelected].reduce((s,k)=>s+(bpPrices[k]||0),0);
+  let msg=`Hello Elphas Kiyai! 👋\n\n📐 PROJECT BLUEPRINT\n\nServices: ${svcs}\nEstimated Total: UGX ${total.toLocaleString()}+\nName: ${name}\nPhone: ${phone}`;
+  if(notes)msg+=`\nNotes: ${notes}`;
+  msg+=`\n\nKindly confirm price and delivery timeline. Thank you!`;
+  playSound('success'); window.open(`https://wa.me/256741312864?text=${encodeURIComponent(msg)}`,'_blank');
+}
+// initialise blueprint
+updateBlueprint();
+
+// ── AI CHAT ───────────────────────────────────────────────────────────────────
+let chatOpen=false,chatTyping=false;
+const SYSTEM_PROMPT=`You are the AI assistant for Elphas Kiyai's Digital Services in Kampala, Uganda. Be warm, helpful and concise (max 3 sentences per reply).
+
+Services & Prices:
+- CV Writing: UGX 25,000+ (24h, Word+PDF, free revisions)
+- Logo Design: UGX 40,000+ (high-res, free revisions)
+- Posters & Flyers: UGX 20,000+ (print-ready, fast)
+- Website Setup: UGX 150,000+ (mobile-friendly, WhatsApp linked)
+- Social Media Setup: UGX 30,000+ (Facebook, Instagram, TikTok)
+- Business Branding: UGX 60,000+ (name, logo, brand kit)
+
+Owner: Elphas Kiyai · WhatsApp: +256 741 312 864 · Kampala, Uganda
+Delivery: Most within 24h · Pay via Mobile Money · Free revisions
+
+Always encourage clients to order via WhatsApp: https://wa.me/256741312864`;
+
+function toggleChat(){
+  chatOpen=!chatOpen;
+  document.getElementById('chatPanel').classList.toggle('open',chatOpen);
+  document.getElementById('chatFab').classList.toggle('open',chatOpen);
+  if(chatOpen){const b=document.querySelector('.chat-fab-badge');if(b)b.style.display='none';}
+}
+function getTime(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function appendMsg(role,text){
+  const c=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className=`msg ${role}`;
+  d.innerHTML=`${role==='ai'?'<div class="msg-av">EK</div>':''}<div><div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div><div class="msg-time">${getTime()}</div></div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function showTyping(){
+  const c=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='typing-ind';d.id='typingInd';
+  d.innerHTML='<div class="msg-av">EK</div><div class="typing-dots"><span></span><span></span><span></span></div>';
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function removeTyping(){const e=document.getElementById('typingInd');if(e)e.remove()}
+async function sendQuick(t){document.getElementById('chatInput').value=t;await sendChatMsg()}
+async function sendChatMsg(){
+  const inp=document.getElementById('chatInput');
+  const text=inp.value.trim();
+  if(!text||chatTyping)return;
+  inp.value='';autoResizeChat(inp);
+  appendMsg('user',text);
+  chatTyping=true;document.getElementById('chatSendBtn').disabled=true;showTyping();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,system:SYSTEM_PROMPT,messages:[{role:'user',content:text}]})});
+    const data=await res.json();
+    removeTyping();
+    const reply=data.content?.find(b=>b.type==='text')?.text||"Please message Elphas Kiyai directly on WhatsApp: +256 741 312 864 😊";
+    appendMsg('ai',reply);
+  }catch(e){removeTyping();appendMsg('ai',"Please reach Elphas Kiyai on WhatsApp: +256 741 312 864 📲")}
+  chatTyping=false;document.getElementById('chatSendBtn').disabled=false;
+}
+function handleChatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChatMsg()}}
+function autoResizeChat(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,80)+'px'}
+
+// ── REVEAL ─────────────────────────────────────────────────────────────────────
+const revEls=document.querySelectorAll('.reveal');
+const revObs=new IntersectionObserver(entries=>{entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*60);revObs.unobserve(e.target)}})},{threshold:0.07});
+revEls.forEach(el=>revObs.observe(el));
+</script>
+</body>
+</html>

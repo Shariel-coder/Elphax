@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050505">
+<title>Elphas — Digital Services Kampala</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   RESET & ROOT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#050505;
+  --surface:#0d0d0d;
+  --card:#141414;
+  --card2:#1a1a1a;
+  --border:rgba(255,255,255,0.07);
+  --border-bright:rgba(255,255,255,0.14);
+  --teal:#00c9a7;
+  --teal-d:#00a389;
+  --teal-glow:rgba(0,201,167,0.2);
+  --gold:#d4a843;
+  --gold-dim:rgba(212,168,67,0.12);
+  --white:#f5f0e8;
+  --muted:#5a5a5a;
+  --text:#c8c0b0;
+  --green:#0a1f14;
+  --green2:#0f2b1c;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Outfit',sans-serif;
+  --radius:18px;
+  --radius-sm:12px;
+  --radius-xs:8px;
+}
+html,body{width:100%;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   APP SHELL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+#app{
+  max-width:430px;
+  min-height:100vh;
+  margin:0 auto;
+  background:var(--bg);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   STATUS BAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.status-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 22px 6px;
+  font-size:12px;font-weight:600;color:var(--white);letter-spacing:0.02em;
+  position:sticky;top:0;z-index:100;
+  background:linear-gradient(to bottom,rgba(5,5,5,0.98),rgba(5,5,5,0));
+}
+.sb-right{display:flex;align-items:center;gap:6px;font-size:11px}
+.sb-signal{display:flex;gap:2px;align-items:flex-end}
+.sb-signal span{background:var(--white);width:3px;border-radius:1px}
+.sb-signal span:nth-child(1){height:5px;opacity:0.5}
+.sb-signal span:nth-child(2){height:8px;opacity:0.75}
+.sb-signal span:nth-child(3){height:11px}
+.sb-batt{width:22px;height:11px;border:1.5px solid rgba(255,255,255,0.6);border-radius:3px;position:relative}
+.sb-batt::before{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:2.5px;height:5px;background:rgba(255,255,255,0.6);border-radius:0 2px 2px 0}
+.sb-batt::after{content:'';position:absolute;inset:1.5px;right:4px;background:var(--teal);border-radius:1px}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SCROLLABLE CONTENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.screen{display:none;flex:1;overflow-y:auto;padding-bottom:90px;scroll-behavior:smooth}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{display:block;animation:screenIn 0.3s cubic-bezier(0.25,1,0.5,1) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   HOME SCREEN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* App Header */
+.app-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:4px 20px 16px;
+}
+.app-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--teal),#007a63);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:16px;font-weight:700;color:#fff;
+  box-shadow:0 4px 16px var(--teal-glow);
+  flex-shrink:0;
+}
+.logo-words{display:flex;flex-direction:column;line-height:1}
+.logo-name{font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--white);letter-spacing:0.02em}
+.logo-name em{color:var(--teal);font-style:normal}
+.logo-tag{font-size:0.5rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--muted);margin-top:1px}
+.header-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--card);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  position:relative;cursor:pointer;
+}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:#ef4444;border-radius:50%;border:1.5px solid var(--bg)}
+
+/* Hero Banner */
+.hero-banner{
+  margin:0 16px 16px;
+  border-radius:22px;
+  background:linear-gradient(160deg,#0c2218 0%,#0a1c13 40%,#050d08 100%);
+  border:1px solid rgba(0,201,167,0.18);
+  padding:22px 20px 18px;
+  position:relative;overflow:hidden;
+  min-height:170px;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.hero-banner::before{
+  content:'';position:absolute;top:-60px;right:-40px;
+  width:220px;height:220px;
+  background:radial-gradient(circle,rgba(0,201,167,0.18) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero-banner::after{
+  content:'';position:absolute;inset:0;border-radius:22px;
+  background:linear-gradient(135deg,rgba(255,255,255,0.03) 0%,transparent 50%);
+  pointer-events:none;
+}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(0,201,167,0.12);border:1px solid rgba(0,201,167,0.25);
+  color:var(--teal);font-size:9px;font-weight:600;letter-spacing:0.2em;
+  text-transform:uppercase;padding:4px 10px;border-radius:100px;
+  margin-bottom:10px;position:relative;z-index:1;width:fit-content;
+}
+.hero-pill::before{content:'';width:5px;height:5px;background:var(--teal);border-radius:50%;flex-shrink:0}
+.hero-title{
+  font-family:var(--serif);
+  font-size:1.7rem;font-weight:700;
+  color:var(--white);line-height:1.15;
+  position:relative;z-index:1;margin-bottom:14px;
+}
+.hero-title em{color:var(--teal);font-style:italic}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--teal);color:#000;
+  font-family:var(--sans);font-size:11px;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;
+  padding:10px 16px;border-radius:100px;border:none;cursor:pointer;
+  position:relative;z-index:1;width:fit-content;
+  box-shadow:0 4px 18px var(--teal-glow);
+  transition:transform 0.15s,box-shadow 0.15s;
+}
+.hero-cta:active{transform:scale(0.96)}
+/* Hero SVG illustration */
+.hero-illustration{
+  position:absolute;right:16px;bottom:12px;
+  z-index:1;opacity:0.75;
+}
+
+/* Stats row */
+.stats-row{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;padding:0 16px 16px;
+}
+.stat{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:14px 10px;
+  text-align:center;position:relative;overflow:hidden;
+}
+.stat::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:60%;height:1px;background:var(--teal);opacity:0.5;
+}
+.stat-n{
+  font-family:var(--serif);font-size:1.6rem;font-weight:700;
+  color:var(--teal);display:block;line-height:1;
+}
+.stat-l{font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-top:4px;display:block}
+
+/* Section header */
+.sec-hd{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:4px 16px 12px;
+}
+.sec-t{
+  font-size:14px;font-weight:600;color:var(--white);
+  display:flex;align-items:center;gap:8px;
+}
+.sec-t::before{content:'';width:3px;height:16px;background:var(--teal);border-radius:2px;flex-shrink:0}
+.sec-more{
+  font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--teal);background:none;border:1px solid rgba(0,201,167,0.2);
+  border-radius:100px;padding:4px 10px;cursor:pointer;font-family:var(--sans);
+  transition:background 0.2s;
+}
+.sec-more:active{background:rgba(0,201,167,0.1)}
+
+/* Service scroll pills */
+.svc-scroll{
+  display:flex;gap:10px;padding:0 16px 16px;
+  overflow-x:auto;scrollbar-width:none;
+}
+.svc-scroll::-webkit-scrollbar{display:none}
+.svc-pill{
+  flex-shrink:0;border-radius:16px;
+  padding:14px 14px 12px;width:110px;
+  text-decoration:none;cursor:pointer;
+  display:flex;flex-direction:column;gap:8px;
+  position:relative;overflow:hidden;
+  transition:transform 0.15s;
+}
+.svc-pill:active{transform:scale(0.95)}
+.svc-pill::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;opacity:0.5}
+.sp1{background:linear-gradient(145deg,#160e2a,#0d0818);border:1px solid rgba(139,92,246,0.22)}.sp1::before{background:linear-gradient(90deg,transparent,#8b5cf6,transparent)}
+.sp2{background:linear-gradient(145deg,#08192a,#050f1a);border:1px solid rgba(0,201,167,0.22)}.sp2::before{background:linear-gradient(90deg,transparent,#00c9a7,transparent)}
+.sp3{background:linear-gradient(145deg,#2a1600,#1a0e00);border:1px solid rgba(251,146,60,0.22)}.sp3::before{background:linear-gradient(90deg,transparent,#fb923c,transparent)}
+.sp4{background:linear-gradient(145deg,#062014,#03130c);border:1px solid rgba(0,201,167,0.22)}.sp4::before{background:linear-gradient(90deg,transparent,#00c9a7,transparent)}
+.sp5{background:linear-gradient(145deg,#280a14,#180508);border:1px solid rgba(244,63,94,0.22)}.sp5::before{background:linear-gradient(90deg,transparent,#f43f5e,transparent)}
+.sp6{background:linear-gradient(145deg,#201400,#140c00);border:1px solid rgba(212,168,67,0.22)}.sp6::before{background:linear-gradient(90deg,transparent,#d4a843,transparent)}
+.pill-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.sp1 .pill-ic{background:rgba(139,92,246,0.15)}
+.sp2 .pill-ic{background:rgba(0,201,167,0.15)}
+.sp3 .pill-ic{background:rgba(251,146,60,0.15)}
+.sp4 .pill-ic{background:rgba(0,201,167,0.15)}
+.sp5 .pill-ic{background:rgba(244,63,94,0.15)}
+.sp6 .pill-ic{background:rgba(212,168,67,0.15)}
+.pill-name{font-size:10.5px;font-weight:600;color:var(--white);line-height:1.3}
+.pill-price{font-size:9px;font-weight:600}
+.sp1 .pill-price{color:#a78bfa}
+.sp2 .pill-price{color:var(--teal)}
+.sp3 .pill-price{color:#fb923c}
+.sp4 .pill-price{color:var(--teal)}
+.sp5 .pill-price{color:#fb7185}
+.sp6 .pill-price{color:var(--gold)}
+
+/* Why grid */
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 16px}
+.why-card{
+  border-radius:var(--radius-sm);padding:16px 14px;
+  position:relative;overflow:hidden;cursor:pointer;
+  transition:transform 0.15s;
+}
+.why-card:active{transform:scale(0.97)}
+.wc1{background:linear-gradient(145deg,#160e2a,#0d0818);border:1px solid rgba(139,92,246,0.15)}
+.wc2{background:linear-gradient(145deg,#081f14,#031309);border:1px solid rgba(0,201,167,0.15)}
+.wc3{background:linear-gradient(145deg,#201400,#140c00);border:1px solid rgba(212,168,67,0.15)}
+.wc4{background:linear-gradient(145deg,#08192a,#050f1a);border:1px solid rgba(0,136,255,0.15)}
+.wc-glow{position:absolute;top:-20px;right:-20px;width:60px;height:60px;border-radius:50%;opacity:0.2;pointer-events:none}
+.wc1 .wc-glow{background:radial-gradient(#8b5cf6,transparent)}
+.wc2 .wc-glow{background:radial-gradient(#00c9a7,transparent)}
+.wc3 .wc-glow{background:radial-gradient(#d4a843,transparent)}
+.wc4 .wc-glow{background:radial-gradient(#0088ff,transparent)}
+.wc-ic{font-size:22px;margin-bottom:8px;display:block}
+.wc-t{font-size:11px;font-weight:700;color:var(--white);margin-bottom:3px}
+.wc-d{font-size:9.5px;color:var(--muted);line-height:1.5}
+
+/* Portfolio mini */
+.port-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 16px}
+.port-tile{
+  border-radius:var(--radius-sm);height:90px;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:5px;cursor:pointer;
+  position:relative;overflow:hidden;transition:transform 0.15s;
+}
+.port-tile:active{transform:scale(0.96)}
+.pt1{background:linear-gradient(135deg,#160e2a,#0d0818);border:1px solid rgba(139,92,246,0.2)}
+.pt2{background:linear-gradient(135deg,#2a1600,#1a0e00);border:1px solid rgba(212,168,67,0.2)}
+.pt3{background:linear-gradient(135deg,#08192a,#050f1a);border:1px solid rgba(0,201,167,0.2)}
+.pt4{background:linear-gradient(135deg,#062014,#03130c);border:1px solid rgba(0,201,167,0.2)}
+.pt-ic{font-size:28px}
+.pt-lbl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em}
+.pt1 .pt-lbl{color:#a78bfa}
+.pt2 .pt-lbl{color:var(--gold)}
+.pt3 .pt-lbl{color:var(--teal)}
+.pt4 .pt-lbl{color:var(--teal)}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SERVICES SCREEN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.screen-hd{
+  padding:16px 20px 14px;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:rgba(5,5,5,0.95);
+  backdrop-filter:blur(20px);z-index:10;
+}
+.screen-hd-t{font-family:var(--serif);font-size:1.5rem;font-weight:700;color:var(--white)}
+.screen-hd-s{font-size:10px;color:var(--muted);margin-top:2px}
+
+.svc-cards{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.scard{
+  border-radius:var(--radius);padding:18px;
+  position:relative;overflow:hidden;
+  transition:transform 0.15s;cursor:pointer;
+}
+.scard:active{transform:scale(0.98)}
+.sc1{background:linear-gradient(145deg,#160e2a,#0d0818,#060508);border:1px solid rgba(139,92,246,0.2)}
+.sc2{background:linear-gradient(145deg,#08192a,#050f1a,#030509);border:1px solid rgba(0,201,167,0.2)}
+.sc3{background:linear-gradient(145deg,#2a1600,#1a0e00,#0a0600);border:1px solid rgba(251,146,60,0.2)}
+.sc4{background:linear-gradient(145deg,#062014,#03130c,#010806);border:1px solid rgba(0,201,167,0.2)}
+.sc5{background:linear-gradient(145deg,#280a14,#180508,#080205);border:1px solid rgba(244,63,94,0.2)}
+.sc6{background:linear-gradient(145deg,#201400,#140c00,#080500);border:1px solid rgba(212,168,67,0.2)}
+.sc-glow{position:absolute;top:-40px;right:-30px;width:110px;height:110px;border-radius:50%;opacity:0.15;pointer-events:none}
+.sc1 .sc-glow{background:radial-gradient(#8b5cf6,transparent)}
+.sc2 .sc-glow{background:radial-gradient(#00c9a7,transparent)}
+.sc3 .sc-glow{background:radial-gradient(#fb923c,transparent)}
+.sc4 .sc-glow{background:radial-gradient(#00c9a7,transparent)}
+.sc5 .sc-glow{background:radial-gradient(#f43f5e,transparent)}
+.sc6 .sc-glow{background:radial-gradient(#d4a843,transparent)}
+.sc-shine{position:absolute;top:0;left:0;right:0;height:1px;opacity:0.4}
+.sc1 .sc-shine{background:linear-gradient(90deg,transparent,#8b5cf6,transparent)}
+.sc2 .sc-shine{background:linear-gradient(90deg,transparent,#00c9a7,transparent)}
+.sc3 .sc-shine{background:linear-gradient(90deg,transparent,#fb923c,transparent)}
+.sc4 .sc-shine{background:linear-gradient(90deg,transparent,#00c9a7,transparent)}
+.sc5 .sc-shine{background:linear-gradient(90deg,transparent,#f43f5e,transparent)}
+.sc6 .sc-shine{background:linear-gradient(90deg,transparent,#d4a843,transparent)}
+.sc-row1{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.sc-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.sc1 .sc-icon{background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.2)}
+.sc2 .sc-icon{background:rgba(0,201,167,0.15);border:1px solid rgba(0,201,167,0.2)}
+.sc3 .sc-icon{background:rgba(251,146,60,0.15);border:1px solid rgba(251,146,60,0.2)}
+.sc4 .sc-icon{background:rgba(0,201,167,0.15);border:1px solid rgba(0,201,167,0.2)}
+.sc5 .sc-icon{background:rgba(244,63,94,0.15);border:1px solid rgba(244,63,94,0.2)}
+.sc6 .sc-icon{background:rgba(212,168,67,0.15);border:1px solid rgba(212,168,67,0.2)}
+.sc-badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:100px;font-family:var(--sans)}
+.sc1 .sc-badge{color:#a78bfa;background:rgba(139,92,246,0.12)}
+.sc2 .sc-badge{color:var(--teal);background:rgba(0,201,167,0.12)}
+.sc3 .sc-badge{color:#fb923c;background:rgba(251,146,60,0.12)}
+.sc4 .sc-badge{color:var(--teal);background:rgba(0,201,167,0.12)}
+.sc5 .sc-badge{color:#fb7185;background:rgba(244,63,94,0.12)}
+.sc6 .sc-badge{color:var(--gold);background:rgba(212,168,67,0.12)}
+.sc-name{font-family:var(--serif);font-size:1.15rem;font-weight:700;color:var(--white);margin-bottom:5px}
+.sc-desc{font-size:10px;color:var(--muted);line-height:1.65;margin-bottom:12px}
+.sc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:13px}
+.sc-tag{font-size:8px;color:rgba(255,255,255,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:100px;padding:2px 8px}
+.sc-btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+  text-decoration:none;padding:11px;border-radius:var(--radius-sm);
+  border:none;cursor:pointer;font-family:var(--sans);width:100%;
+}
+.sc1 .sc-btn{background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;box-shadow:0 4px 16px rgba(124,58,237,0.3)}
+.sc2 .sc-btn{background:linear-gradient(135deg,#007a63,#00c9a7);color:#000;box-shadow:0 4px 16px rgba(0,201,167,0.3)}
+.sc3 .sc-btn{background:linear-gradient(135deg,#c2410c,#ea580c);color:#fff;box-shadow:0 4px 16px rgba(234,88,12,0.3)}
+.sc4 .sc-btn{background:linear-gradient(135deg,#007a63,#00c9a7);color:#000;box-shadow:0 4px 16px rgba(0,201,167,0.3)}
+.sc5 .sc-btn{background:linear-gradient(135deg,#be123c,#e11d48);color:#fff;box-shadow:0 4px 16px rgba(225,29,72,0.3)}
+.sc6 .sc-btn{background:linear-gradient(135deg,#92400e,#d4a843);color:#000;box-shadow:0 4px 16px rgba(212,168,67,0.3)}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   ORDER SCREEN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.ord-hero{
+  margin:14px 16px 0;
+  background:linear-gradient(135deg,#062014,#03130c);
+  border:1px solid rgba(0,201,167,0.2);border-radius:var(--radius);
+  padding:18px;position:relative;overflow:hidden;
+}
+.ord-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,201,167,0.5),transparent)}
+.ord-hero::after{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(#00c9a7,transparent);opacity:0.15}
+.ord-hero-t{font-family:var(--serif);font-size:1.3rem;font-weight:700;color:var(--white);position:relative;z-index:1}
+.ord-hero-s{font-size:9px;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--teal);position:relative;z-index:1;margin-top:4px}
+.ord-form{padding:14px 16px;display:flex;flex-direction:column;gap:15px}
+.fl{font-size:9px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--teal);margin-bottom:7px;display:block}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.chip{
+  border:1px solid var(--border);background:rgba(255,255,255,0.03);
+  border-radius:10px;padding:10px 10px;cursor:pointer;
+  font-size:10px;font-weight:500;color:var(--muted);
+  font-family:var(--sans);display:flex;align-items:center;gap:6px;
+  transition:all 0.2s;
+}
+.chip.sel{border-color:var(--teal);background:rgba(0,201,167,0.1);color:var(--teal);font-weight:600}
+.fi{
+  background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--white);
+  font-family:var(--sans);font-size:13px;padding:13px 15px;
+  outline:none;width:100%;transition:border-color 0.2s,box-shadow 0.2s;
+}
+.fi::placeholder{color:var(--muted)}
+.fi:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,201,167,0.1)}
+textarea.fi{min-height:82px;resize:none;line-height:1.65}
+.send-btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;
+  font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+  padding:15px;border-radius:var(--radius);border:none;cursor:pointer;
+  font-family:var(--sans);width:100%;
+  box-shadow:0 6px 22px rgba(34,197,94,0.4);
+  transition:transform 0.15s,box-shadow 0.15s;
+}
+.send-btn:active{transform:scale(0.98);box-shadow:0 3px 12px rgba(34,197,94,0.3)}
+.send-hint{text-align:center;font-size:9px;color:var(--muted);margin-top:6px}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   ABOUT SCREEN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.about-hero{
+  margin:14px 16px 0;
+  background:linear-gradient(135deg,#160e2a 0%,#0d0818 55%,#050508 100%);
+  border:1px solid rgba(139,92,246,0.2);border-radius:var(--radius);
+  padding:22px;text-align:center;position:relative;overflow:hidden;
+}
+.about-hero::before{content:'';position:absolute;top:-50px;left:50%;transform:translateX(-50%);width:220px;height:140px;background:radial-gradient(ellipse,rgba(139,92,246,0.2),transparent 70%);pointer-events:none}
+.about-hero::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(139,92,246,0.5),transparent)}
+.ah-stars{color:var(--gold);font-size:16px;letter-spacing:4px;margin-bottom:8px;position:relative;z-index:1}
+.ah-name{font-family:var(--serif);font-size:1.8rem;font-weight:700;color:var(--white);position:relative;z-index:1;margin-bottom:4px}
+.ah-name em{color:var(--teal);font-style:italic}
+.ah-loc{font-size:8px;letter-spacing:0.22em;text-transform:uppercase;color:#a78bfa;position:relative;z-index:1;margin-bottom:10px}
+.ah-quote{font-family:var(--serif);font-size:11px;color:rgba(255,255,255,0.6);line-height:1.75;font-style:italic;position:relative;z-index:1;max-width:240px;margin:0 auto}
+
+.ab-sec{padding:18px 16px 0}
+.ab-hd{
+  font-size:8.5px;letter-spacing:0.22em;text-transform:uppercase;
+  color:var(--teal);margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.ab-hd::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(0,201,167,0.2),transparent)}
+
+/* Stats row in about */
+.ab-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.ab-stat{border-radius:var(--radius-xs);padding:12px 6px;text-align:center}
+.ab-stat1{background:linear-gradient(145deg,#201400,#140c00);border:1px solid rgba(212,168,67,0.18)}
+.ab-stat2{background:linear-gradient(145deg,#08192a,#050f1a);border:1px solid rgba(0,201,167,0.18)}
+.ab-stat3{background:linear-gradient(145deg,#062014,#03130c);border:1px solid rgba(0,201,167,0.18)}
+.ab-stat4{background:linear-gradient(145deg,#160e2a,#0d0818);border:1px solid rgba(139,92,246,0.18)}
+.ab-sn{font-family:var(--serif);font-size:1.1rem;font-weight:700;display:block;line-height:1}
+.ab-stat1 .ab-sn{color:var(--gold)}.ab-stat2 .ab-sn{color:var(--teal)}.ab-stat3 .ab-sn{color:var(--teal)}.ab-stat4 .ab-sn{color:#a78bfa}
+.ab-sl{font-size:6.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-top:3px;display:block}
+
+/* Reviews */
+.rev-list{display:flex;flex-direction:column;gap:10px}
+.rev-c{border-radius:var(--radius-sm);padding:15px;border:1px solid rgba(255,255,255,0.05)}
+.rc1{background:linear-gradient(135deg,#160e2a,#0d0818)}
+.rc2{background:linear-gradient(135deg,#201400,#140c00)}
+.rc3{background:linear-gradient(135deg,#08192a,#050f1a)}
+.rc4{background:linear-gradient(135deg,#062014,#03130c)}
+.rc5{background:linear-gradient(135deg,#280a14,#180508)}
+.rc6{background:linear-gradient(135deg,#160e2a,#0d0818)}
+.rc-stars{font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:5px}
+.rc-badge{display:inline-block;font-size:7px;letter-spacing:0.1em;text-transform:uppercase;padding:2px 7px;border-radius:100px;margin-left:5px;vertical-align:middle}
+.rc1 .rc-badge,.rc6 .rc-badge{color:#a78bfa;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.2)}
+.rc2 .rc-badge{color:var(--gold);background:rgba(212,168,67,0.1);border:1px solid rgba(212,168,67,0.2)}
+.rc3 .rc-badge{color:var(--teal);background:rgba(0,201,167,0.1);border:1px solid rgba(0,201,167,0.2)}
+.rc4 .rc-badge{color:var(--teal);background:rgba(0,201,167,0.1);border:1px solid rgba(0,201,167,0.2)}
+.rc5 .rc-badge{color:#fb7185;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.2)}
+.rc-text{font-size:10px;color:rgba(255,255,255,0.55);line-height:1.7;font-style:italic;margin:7px 0 10px}
+.rc-auth{display:flex;align-items:center;gap:9px}
+.rc-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:700;flex-shrink:0}
+.rc1 .rc-av,.rc6 .rc-av{background:rgba(139,92,246,0.2);border:1px solid rgba(139,92,246,0.3);color:#a78bfa}
+.rc2 .rc-av{background:rgba(212,168,67,0.15);border:1px solid rgba(212,168,67,0.3);color:var(--gold)}
+.rc3 .rc-av{background:rgba(0,201,167,0.15);border:1px solid rgba(0,201,167,0.3);color:var(--teal)}
+.rc4 .rc-av{background:rgba(0,201,167,0.15);border:1px solid rgba(0,201,167,0.3);color:var(--teal)}
+.rc5 .rc-av{background:rgba(244,63,94,0.15);border:1px solid rgba(244,63,94,0.3);color:#fb7185}
+.rc-name{font-size:10.5px;font-weight:700;color:var(--white)}
+.rc-loc{font-size:8px;color:var(--muted);margin-top:1px}
+
+/* Trust items */
+.trust-items{display:flex;flex-direction:column;gap:8px}
+.ti{display:flex;align-items:center;gap:11px;border-radius:var(--radius-xs);padding:13px 14px;border:1px solid rgba(255,255,255,0.04)}
+.ti1{background:linear-gradient(135deg,#160e2a,#0d0818)}
+.ti2{background:linear-gradient(135deg,#201400,#140c00)}
+.ti3{background:linear-gradient(135deg,#062014,#03130c)}
+.ti4{background:linear-gradient(135deg,#08192a,#050f1a)}
+.ti5{background:linear-gradient(135deg,#160e2a,#0d0818)}
+.ti-ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ti1 .ti-ic{background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.2)}
+.ti2 .ti-ic{background:rgba(212,168,67,0.12);border:1px solid rgba(212,168,67,0.2)}
+.ti3 .ti-ic{background:rgba(0,201,167,0.12);border:1px solid rgba(0,201,167,0.2)}
+.ti4 .ti-ic{background:rgba(0,136,255,0.12);border:1px solid rgba(0,136,255,0.2)}
+.ti5 .ti-ic{background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.2)}
+.ti-txt{font-size:10.5px;color:rgba(255,255,255,0.7);line-height:1.45;flex:1}
+.ti-txt strong{color:var(--white);font-size:11px;display:block;margin-bottom:1px}
+
+/* Contact cards */
+.cc-list{display:flex;flex-direction:column;gap:9px}
+.cca{display:flex;align-items:center;gap:13px;border-radius:var(--radius-sm);padding:15px;text-decoration:none;border:1px solid rgba(255,255,255,0.05);transition:transform 0.15s}
+.cca:active{transform:scale(0.98)}
+.cca-wa{background:linear-gradient(135deg,#062014,#03130c)}
+.cca-ph{background:linear-gradient(135deg,#201400,#140c00)}
+.cca-loc{background:linear-gradient(135deg,#0a0a20,#06060f)}
+.cca-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.cca-wa .cca-ic{background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.25)}
+.cca-ph .cca-ic{background:rgba(212,168,67,0.12);border:1px solid rgba(212,168,67,0.25)}
+.cca-loc .cca-ic{background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25)}
+.cca-lbl{font-size:7.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.cca-val{font-size:12px;font-weight:700;color:var(--white)}
+.cca-arr{margin-left:auto;font-size:18px;color:var(--muted)}
+
+/* Process steps */
+.proc-list{display:flex;flex-direction:column}
+.proc-step{display:flex;gap:13px;padding:0 0 18px;position:relative}
+.proc-step:not(:last-child)::before{content:'';position:absolute;left:19px;top:40px;bottom:0;width:1px;background:linear-gradient(to bottom,rgba(0,201,167,0.2),transparent)}
+.ps-num{
+  width:40px;height:40px;border-radius:50%;
+  border:1px solid rgba(0,201,167,0.35);
+  background:linear-gradient(135deg,rgba(0,201,167,0.15),rgba(0,201,167,0.04));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:1rem;font-weight:700;color:var(--teal);
+  flex-shrink:0;z-index:1;
+  box-shadow:0 0 14px rgba(0,201,167,0.12);
+}
+.ps-t{font-size:12px;font-weight:700;color:var(--white);margin-bottom:2px;padding-top:8px}
+.ps-d{font-size:9.5px;color:var(--muted);line-height:1.6}
+
+/* Big CTA in about */
+.about-cta{
+  margin:18px 0 0;
+  background:linear-gradient(135deg,#062014,#0a2818,#062014);
+  border:1px solid rgba(0,201,167,0.2);border-radius:var(--radius);
+  padding:20px;position:relative;overflow:hidden;
+}
+.about-cta::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,201,167,0.4),transparent)}
+.about-cta-t{font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--white);margin-bottom:5px;position:relative;z-index:1}
+.about-cta-s{font-size:10px;color:rgba(255,255,255,0.5);line-height:1.65;margin-bottom:14px;position:relative;z-index:1}
+.about-cta-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,var(--teal),var(--teal-d));
+  color:#000;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+  text-decoration:none;padding:12px;border-radius:100px;
+  box-shadow:0 4px 18px var(--teal-glow);position:relative;z-index:1;
+  transition:transform 0.15s;
+}
+.about-cta-btn:active{transform:scale(0.97)}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   BOTTOM NAV
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.bnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;
+  height:80px;
+  background:rgba(5,5,5,0.95);
+  backdrop-filter:blur(40px);
+  border-top:1px solid var(--border);
+  display:flex;align-items:flex-start;justify-content:space-around;
+  padding-top:10px;z-index:200;
+}
+.nb{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;padding:7px 18px;background:none;border:none;
+  outline:none;font-family:var(--sans);border-radius:14px;transition:background 0.2s;
+  position:relative;
+}
+.nb .ni{font-size:21px;line-height:1;transition:all 0.25s;color:rgba(255,255,255,0.25)}
+.nb .nl{font-size:7.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.25);transition:color 0.25s}
+.nb.active{background:rgba(0,201,167,0.08)}
+.nb.active .ni{filter:drop-shadow(0 0 8px var(--teal))}
+.nb.active .nl{color:var(--teal)}
+.nb-dot{position:absolute;top:5px;right:12px;width:6px;height:6px;background:#ef4444;border-radius:50%;border:1.5px solid var(--bg)}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   WA FLOAT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.wa-float{
+  position:fixed;bottom:92px;right:max(16px, calc(50vw - 215px + 16px));
+  width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(34,197,94,0.5);
+  text-decoration:none;z-index:150;
+  animation:wapulse 2.5s infinite;
+}
+.wa-float svg{width:21px;height:21px;fill:white}
+@keyframes wapulse{
+  0%,100%{box-shadow:0 4px 20px rgba(34,197,94,0.45)}
+  50%{box-shadow:0 4px 28px rgba(34,197,94,0.7),0 0 0 8px rgba(34,197,94,0.08)}
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   UTILITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.spacer{height:16px}
+
+/* Smooth entrance for elements */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fade-up{animation:fadeUp 0.4s ease both}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span id="clock">9:41</span>
+    <div class="sb-right">
+      <div class="sb-signal"><span></span><span></span><span></span></div>
+      <div class="sb-batt"></div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━ HOME SCREEN ━━━━━━━━━━━━ -->
+  <div class="screen active" id="s-home">
+
+    <!-- App Header -->
+    <div class="app-header">
+      <a href="https://wa.me/256741312864?text=Hello!%20I%20am%20using%20the%20Elphas%20app." class="app-logo" target="_blank">
+        <div class="logo-mark">EK</div>
+        <div class="logo-words">
+          <span class="logo-name">El<em>phas</em></span>
+          <span class="logo-tag">Digital Services</span>
+        </div>
+      </a>
+      <div class="header-btn">🔔<div class="notif-dot"></div></div>
+    </div>
+
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+      <div class="hero-pill">Kampala's Digital Partner</div>
+      <div class="hero-title">Make Your Business<br>Look <em>Professional</em></div>
+      <a href="https://wa.me/256741312864?text=Hello!%20I%20want%20to%20order%20a%20service%20from%20Elphas." class="hero-cta" target="_blank">
+        💬 Get Started
+      </a>
+      <!-- SVG illustration -->
+      <svg class="hero-illustration" width="90" height="90" viewBox="0 0 90 90" fill="none">
+        <circle cx="45" cy="45" r="42" stroke="rgba(0,201,167,0.08)" stroke-width="1"/>
+        <rect x="25" y="18" width="40" height="54" rx="5" fill="rgba(0,201,167,0.06)" stroke="rgba(0,201,167,0.18)" stroke-width="1"/>
+        <rect x="31" y="26" width="28" height="4" rx="2" fill="rgba(0,201,167,0.35)"/>
+        <rect x="31" y="33" width="20" height="2.5" rx="1" fill="rgba(0,201,167,0.18)"/>
+        <rect x="31" y="38" width="24" height="2.5" rx="1" fill="rgba(0,201,167,0.14)"/>
+        <rect x="31" y="43" width="16" height="2.5" rx="1" fill="rgba(0,201,167,0.12)"/>
+        <circle cx="45" cy="58" r="8" fill="rgba(0,201,167,0.1)" stroke="rgba(0,201,167,0.3)" stroke-width="1"/>
+        <text x="45" y="62" font-family="Cormorant Garamond,serif" font-size="10" font-weight="700" fill="rgba(0,201,167,0.85)" text-anchor="middle">EK</text>
+        <text x="74" y="22" font-size="9" fill="rgba(0,201,167,0.4)">★</text>
+        <text x="16" y="65" font-size="7" fill="rgba(0,201,167,0.3)">★</text>
+      </svg>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat"><span class="stat-n">6</span><span class="stat-l">Services</span></div>
+      <div class="stat"><span class="stat-n">24h</span><span class="stat-l">Delivery</span></div>
+      <div class="stat"><span class="stat-n">5★</span><span class="stat-l">Rating</span></div>
+    </div>
+
+    <!-- Services scroll -->
+    <div class="sec-hd">
+      <span class="sec-t">Our Services</span>
+      <button class="sec-more" onclick="go('s-services','n-svc')">See All →</button>
+    </div>
+    <div class="svc-scroll">
+      <a href="https://wa.me/256741312864?text=Hello!%20I%20need%20a%20CV%20written." class="svc-pill sp1" target="_blank"><div class="pill-ic">📄</div><div class="pill-name">CV Writing</div><div class="pill-price">UGX 25K+</div></a>
+      <a href="https://wa.me/256741312864?text=Hello!%20I%20need%20a%20logo%20designed." class="svc-pill sp2" target="_blank"><div class="pill-ic">🎨</div><div class="pill-name">Logo Design</div><div class="pill-price">UGX 40K+</div></a>
+      <a href="https://wa.me/256741312864?text=Hello!%20I%20need%20a%20poster." class="svc-pill sp3" target="_blank"><div class="pill-ic">📢</div><div class="pill-name">Posters</div><div class="pill-price">UGX 20K+</div></a>
+      <a href="https://wa.me/256741312864?text=Hello!%20I%20need%20a%20website." class="svc-pill sp4" target="_blank"><div class="pill-ic">🌐</div><div class="pill-name">Website</div><div class="pill-price">UGX 150K+</div></a>
+      <a href="https://wa.me/256741312864?text=Hello!%20I%20need%20social%20media%20set%20up." class="svc-pill sp5" target="_blank"><div class="pill-ic">📱</div><div class="pill-name">Social Media</div><div class="pill-price">UGX 30K+</div></a>
+      <a href="https://wa.me/256741312864?text=Hello!%20I%20need%20branding." class="svc-pill sp6" target="_blank"><div class="pill-ic">💡</div><div class="pill-name">Branding</div><div class="pill-price">UGX 60K+</div></a>
+    </div>
+
+    <!-- Why Choose Us -->
+    <div class="sec-hd"><span class="sec-t">Why Choose Us</span></div>
+    <div class="why-grid">
+      <div class="why-card wc1"><div class="wc-glow"></div><span class="wc-ic">⚡</span><div class="wc-t">Fast Delivery</div><div class="wc-d">Done within 24 hours</div></div>
+      <div class="why-card wc2"><div class="wc-glow"></div><span class="wc-ic">💰</span><div class="wc-t">Affordable</div><div class="wc-d">Transparent pricing</div></div>
+      <div class="why-card wc3"><div class="wc-glow"></div><span class="wc-ic">✅</span><div class="wc-t">Free Revisions</div><div class="wc-d">Until you're happy</div></div>
+      <div class="why-card wc4"><div class="wc-glow"></div><span class="wc-ic">📲</span><div class="wc-t">Pay Later</div><div class="wc-d">Mobile Money</div></div>
+    </div>
+
+    <!-- Portfolio mini -->
+    <div class="sec-hd" style="margin-top:8px"><span class="sec-t">Sample Work</span></div>
+    <div class="port-grid">
+      <div class="port-tile pt1" onclick="go('s-services','n-svc')"><span class="pt-ic">🎨</span><span class="pt-lbl">Logo Design</span></div>
+      <div class="port-tile pt2" onclick="go('s-services','n-svc')"><span class="pt-ic">📄</span><span class="pt-lbl">CV Writing</span></div>
+      <div class="port-tile pt3" onclick="go('s-services','n-svc')"><span class="pt-ic">🌐</span><span class="pt-lbl">Websites</span></div>
+      <div class="port-tile pt4" onclick="go('s-services','n-svc')"><span class="pt-ic">📢</span><span class="pt-lbl">Posters</span></div>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━ SERVICES SCREEN ━━━━━━━━━━━━ -->
+  <div class="screen" id="s-services">
+    <div class="screen-hd">
+      <div class="screen-hd-t">Services</div>
+      <div class="screen-hd-s">Tap any card to order instantly on WhatsApp</div>
+    </div>
+    <div class="svc-cards">
+      <div class="scard sc1"><div class="sc-glow"></div><div class="sc-shine"></div><div class="sc-row1"><div class="sc-icon">📄</div><span class="sc-badge">UGX 25,000+</span></div><div class="sc-name">CV / Resume Writing</div><p class="sc-desc">Professionally written and formatted CV. Delivered as Word + PDF within 24 hours. Free revisions until you're satisfied.</p><div class="sc-tags"><span class="sc-tag">24h Delivery</span><span class="sc-tag">PDF + Word</span><span class="sc-tag">Free Revisions</span></div><a href="https://wa.me/256741312864?text=Hello!%20I%20need%20a%20CV%20written.%20Please%20advise." class="sc-btn" target="_blank">💬 Order on WhatsApp</a></div>
+
+      <div class="scard sc2"><div class="sc-glow"></div><div class="sc-shine"></div><div class="sc-row1"><div class="sc-icon">🎨</div><span class="sc-badge">UGX 40,000+</span></div><div class="sc-name">Logo Design</div><p class="sc-desc">Clean, memorable logos in high resolution. Multiple formats. Free revisions until you're completely satisfied with the result.</p><div class="sc-tags"><span class="sc-tag">High Res</span><span class="sc-tag">Multiple Formats</span><span class="sc-tag">Free Revisions</span></div><a href="https://wa.me/256741312864?text=Hello!%20I%20need%20a%20logo%20designed.%20Please%20advise." class="sc-btn" target="_blank">💬 Order on WhatsApp</a></div>
+
+      <div class="scard sc3"><div class="sc-glow"></div><div class="sc-shine"></div><div class="sc-row1"><div class="sc-icon">📢</div><span class="sc-badge">UGX 20,000+</span></div><div class="sc-name">Posters &amp; Flyers</div><p class="sc-desc">Eye-catching designs for events and businesses. Print-ready and digital formats. Fast turnaround guaranteed.</p><div class="sc-tags"><span class="sc-tag">Print Ready</span><span class="sc-tag">Fast Turnaround</span><span class="sc-tag">Digital &amp; Print</span></div><a href="https://wa.me/256741312864?text=Hello!%20I%20need%20a%20poster%20designed.%20Please%20advise." class="sc-btn" target="_blank">💬 Order on WhatsApp</a></div>
+
+      <div class="scard sc4"><div class="sc-glow"></div><div class="sc-shine"></div><div class="sc-row1"><div class="sc-icon">🌐</div><span class="sc-badge">UGX 150,000+</span></div><div class="sc-name">Website Setup</div><p class="sc-desc">Professional, mobile-friendly website ready to launch. WhatsApp integrated and perfect for Kampala businesses.</p><div class="sc-tags"><span class="sc-tag">Mobile Friendly</span><span class="sc-tag">WhatsApp Linked</span><span class="sc-tag">Fast</span></div><a href="https://wa.me/256741312864?text=Hello!%20I%20need%20a%20website%20built.%20Please%20advise." class="sc-btn" target="_blank">💬 Order on WhatsApp</a></div>
+
+      <div class="scard sc5"><div class="sc-glow"></div><div class="sc-shine"></div><div class="sc-row1"><div class="sc-icon">📱</div><span class="sc-badge">UGX 30,000+</span></div><div class="sc-name">Social Media Setup</div><p class="sc-desc">Full Facebook, Instagram or TikTok setup — profile art, bio, cover photo and your first posts ready to go.</p><div class="sc-tags"><span class="sc-tag">Facebook</span><span class="sc-tag">Instagram</span><span class="sc-tag">TikTok</span></div><a href="https://wa.me/256741312864?text=Hello!%20I%20need%20social%20media%20set%20up.%20Please%20advise." class="sc-btn" target="_blank">💬 Order on WhatsApp</a></div>
+
+      <div class="scard sc6"><div class="sc-glow"></div><div class="sc-shine"></div><div class="sc-row1"><div class="sc-icon">💡</div><span class="sc-badge">UGX 60,000+</span></div><div class="sc-name">Business Branding</div><p class="sc-desc">Name ideas, logo, colour palette and a full mini brand kit. Everything to launch your business with confidence.</p><div class="sc-tags"><span class="sc-tag">Name Ideas</span><span class="sc-tag">Logo Included</span><span class="sc-tag">Brand Kit</span></div><a href="https://wa.me/256741312864?text=Hello!%20I%20need%20branding%20for%20my%20business.%20Please%20advise." class="sc-btn" target="_blank">💬 Order on WhatsApp</a></div>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━ ORDER SCREEN ━━━━━━━━━━━━ -->
+  <div class="screen" id="s-order">
+    <div class="screen-hd">
+      <div class="screen-hd-t">Place an Order</div>
+      <div class="screen-hd-s">We reply on WhatsApp within 30 minutes</div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="ord-hero">
+      <div class="ord-hero-t">Quick Order 🚀</div>
+      <div class="ord-hero-s">✦ Fast · Affordable · Professional</div>
+    </div>
+    <div class="ord-form">
+      <div>
+        <span class="fl">Choose a Service</span>
+        <div class="chips">
+          <div class="chip sel" onclick="selChip(this)">📄 CV Writing</div>
+          <div class="chip" onclick="selChip(this)">🎨 Logo Design</div>
+          <div class="chip" onclick="selChip(this)">📢 Poster/Flyer</div>
+          <div class="chip" onclick="selChip(this)">🌐 Website</div>
+          <div class="chip" onclick="selChip(this)">📱 Social Media</div>
+          <div class="chip" onclick="selChip(this)">💡 Branding</div>
+        </div>
+      </div>
+      <div><span class="fl">Your Name</span><input class="fi" type="text" id="oName" placeholder="e.g. John Mukasa"></div>
+      <div><span class="fl">Phone Number</span><input class="fi" type="tel" id="oPhone" placeholder="e.g. +256 771 234 567"></div>
+      <div><span class="fl">Details (Optional)</span><textarea class="fi" id="oDetails" placeholder="Business name, style preferences, deadline…"></textarea></div>
+      <div>
+        <button class="send-btn" onclick="sendOrder()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Send Order via WhatsApp
+        </button>
+        <p class="send-hint">Opens WhatsApp with your details pre-filled ✓</p>
+      </div>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━ ABOUT SCREEN ━━━━━━━━━━━━ -->
+  <div class="screen" id="s-about">
+
+    <!-- About hero -->
+    <div class="about-hero">
+      <div class="ah-stars">★★★★★</div>
+      <div class="ah-name">El<em>phas</em> Kiyai</div>
+      <div class="ah-loc">📍 Kampala, Uganda</div>
+      <p class="ah-quote">"I help individuals and small businesses look professional and stand out online — affordably and quickly."</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="ab-sec">
+      <div class="ab-hd">Our Numbers</div>
+      <div class="ab-stats">
+        <div class="ab-stat ab-stat1"><span class="ab-sn">6</span><span class="ab-sl">Services</span></div>
+        <div class="ab-stat ab-stat2"><span class="ab-sn">24h</span><span class="ab-sl">Delivery</span></div>
+        <div class="ab-stat ab-stat3"><span class="ab-sn">5★</span><span class="ab-sl">Rating</span></div>
+        <div class="ab-stat ab-stat4"><span class="ab-sn">KLA</span><span class="ab-sl">Based</span></div>
+      </div>
+    </div>
+
+    <!-- Reviews -->
+    <div class="ab-sec" style="margin-top:18px">
+      <div class="ab-hd">Client Reviews</div>
+      <div class="rev-list">
+        <div class="rev-c rc1"><div class="rc-stars">★★★★★<span class="rc-badge">CV Writing</span></div><div class="rc-text">"Got my CV in less than a day. Got called for interview that same week I sent it out!"</div><div class="rc-auth"><div class="rc-av">BM</div><div><div class="rc-name">Brian Mugisha</div><div class="rc-loc">📍 Kampala</div></div></div></div>
+        <div class="rev-c rc2"><div class="rc-stars">★★★★★<span class="rc-badge">Logo Design</span></div><div class="rc-text">"My logo is exactly what I imagined. People always stop and ask who designed it!"</div><div class="rc-auth"><div class="rc-av">SK</div><div><div class="rc-name">Sarah Nakato</div><div class="rc-loc">📍 Kampala</div></div></div></div>
+        <div class="rev-c rc3"><div class="rc-stars">★★★★★<span class="rc-badge">Poster Design</span></div><div class="rc-text">"Poster delivered within hours. Very fast, very professional. Will use again!"</div><div class="rc-auth"><div class="rc-av">JO</div><div><div class="rc-name">Julius Okello</div><div class="rc-loc">📍 Kampala</div></div></div></div>
+        <div class="rev-c rc4"><div class="rc-stars">★★★★★<span class="rc-badge">Website</span></div><div class="rc-text">"My website looks so good! Clients keep complimenting it every time they visit."</div><div class="rc-auth"><div class="rc-av">RA</div><div><div class="rc-name">Rebecca Atim</div><div class="rc-loc">📍 Kampala</div></div></div></div>
+        <div class="rev-c rc5"><div class="rc-stars">★★★★★<span class="rc-badge">Social Media</span></div><div class="rc-text">"Got my first Instagram customer just 3 days after setup. Thank you Elphas!"</div><div class="rc-auth"><div class="rc-av">DK</div><div><div class="rc-name">David Kizza</div><div class="rc-loc">📍 Kampala</div></div></div></div>
+        <div class="rev-c rc6"><div class="rc-stars">★★★★★<span class="rc-badge">Branding</span></div><div class="rc-text">"Branding package was incredible value. My business looks so established now!"</div><div class="rc-auth"><div class="rc-av">PM</div><div><div class="rc-name">Proscovia Mbabazi</div><div class="rc-loc">📍 Kampala</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- Trust -->
+    <div class="ab-sec" style="margin-top:18px">
+      <div class="ab-hd">Why Trust Us</div>
+      <div class="trust-items">
+        <div class="ti ti1"><div class="ti-ic">👤</div><div class="ti-txt"><strong>Personal Service</strong>Every order handled directly by Elphas Kiyai — no middlemen.</div></div>
+        <div class="ti ti2"><div class="ti-ic">🔄</div><div class="ti-txt"><strong>Free Revisions</strong>Not happy? We fix it for free until you are.</div></div>
+        <div class="ti ti3"><div class="ti-ic">💰</div><div class="ti-txt"><strong>Pay on Delivery</strong>See the work first, then pay via Mobile Money.</div></div>
+        <div class="ti ti4"><div class="ti-ic">⏱️</div><div class="ti-txt"><strong>30-Min Replies</strong>We respond to WhatsApp messages very fast.</div></div>
+        <div class="ti ti5"><div class="ti-ic">✅</div><div class="ti-txt"><strong>No Hidden Charges</strong>Transparent pricing — what we quote is what you pay.</div></div>
+      </div>
+    </div>
+
+    <!-- Contact -->
+    <div class="ab-sec" style="margin-top:18px">
+      <div class="ab-hd">Contact Elphas Kiyai</div>
+      <div class="cc-list">
+        <a href="https://wa.me/256741312864?text=Hello!%20I%20want%20to%20order." class="cca cca-wa" target="_blank"><div class="cca-ic">💬</div><div><div class="cca-lbl">WhatsApp — Fastest</div><div class="cca-val">+256 741 312 864</div></div><div class="cca-arr">→</div></a>
+        <a href="tel:+256741312864" class="cca cca-ph"><div class="cca-ic">📞</div><div><div class="cca-lbl">Phone Call</div><div class="cca-val">+256 741 312 864</div></div><div class="cca-arr">→</div></a>
+        <div class="cca cca-loc" style="cursor:default"><div class="cca-ic">📍</div><div><div class="cca-lbl">Location</div><div class="cca-val">Kampala, Uganda</div></div></div>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="ab-sec" style="margin-top:18px">
+      <div class="ab-hd">How It Works</div>
+      <div class="proc-list">
+        <div class="proc-step"><div class="ps-num">1</div><div><div class="ps-t">Message Us on WhatsApp</div><div class="ps-d">Tell us what you need. We reply within 30 minutes.</div></div></div>
+        <div class="proc-step"><div class="ps-num">2</div><div><div class="ps-t">We Discuss Your Needs</div><div class="ps-d">Quick questions about your style and preferences.</div></div></div>
+        <div class="proc-step"><div class="ps-num">3</div><div><div class="ps-t">We Deliver Within 24h</div><div class="ps-d">Your finished work sent to you ready to use.</div></div></div>
+        <div class="proc-step"><div class="ps-num">4</div><div><div class="ps-t">You Pay on Delivery</div><div class="ps-d">Happy with it? Pay via Mobile Money. Simple.</div></div></div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="ab-sec" style="margin-top:4px">
+      <div class="about-cta">
+        <div class="about-cta-t">Ready to Get Started?</div>
+        <p class="about-cta-s">Message Elphas Kiyai on WhatsApp now — fast reply, fast delivery, professional results.</p>
+        <a href="https://wa.me/256741312864?text=Hello!%20I%20want%20to%20order%20from%20Elphas%20Kiyai." class="about-cta-btn" target="_blank">💬 Chat With Elphas Now</a>
+      </div>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav">
+    <button class="nb active" id="n-home" onclick="go('s-home','n-home')"><span class="ni">🏠</span><span class="nl">Home</span></button>
+    <button class="nb" id="n-svc" onclick="go('s-services','n-svc')"><span class="ni">💼</span><span class="nl">Services</span></button>
+    <button class="nb" id="n-order" onclick="go('s-order','n-order')"><span class="ni">✉️</span><span class="nl">Order</span><div class="nb-dot"></div></button>
+    <button class="nb" id="n-about" onclick="go('s-about','n-about')"><span class="ni">ℹ️</span><span class="nl">About</span></button>
+  </nav>
+
+  <!-- WA FLOAT -->
+  <a href="https://wa.me/256741312864?text=Hello!" class="wa-float" target="_blank">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+
+</div><!-- /app -->
+
+<script>
+// Clock
+function tick(){
+  const d=new Date();
+  const el=document.getElementById('clock');
+  if(el)el.textContent=d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+}
+tick();setInterval(tick,10000);
+
+// Screen switch
+function go(sid,nid){
+  document.querySelectorAll('.screen').forEach(s=>{s.style.display='none';s.classList.remove('active')});
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  const sc=document.getElementById(sid);
+  sc.style.display='block';
+  sc.scrollTop=0;
+  requestAnimationFrame(()=>sc.classList.add('active'));
+  document.getElementById(nid).classList.add('active');
+}
+
+// Order form
+function selChip(el){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function sendOrder(){
+  const svc=document.querySelector('.chip.sel')?.innerText.trim()||'a service';
+  const name=document.getElementById('oName').value.trim()||'a client';
+  const phone=document.getElementById('oPhone').value.trim()||'not provided';
+  const det=document.getElementById('oDetails').value.trim();
+  let msg='Hello Elphas Kiyai! 👋\n\nI would like to order:\n\n*Service:* '+svc+'\n*Name:* '+name+'\n*Phone:* '+phone;
+  if(det)msg+='\n*Details:* '+det;
+  msg+='\n\nKindly advise on price and timeline. Thank you!';
+  window.open('https://wa.me/256741312864?text='+encodeURIComponent(msg),'_blank');
+}
+</script>
+</body>
+</html>
